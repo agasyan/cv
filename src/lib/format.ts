@@ -1,4 +1,4 @@
-import type { Experience } from './resume';
+import type { Experience, Role } from './resume';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -27,6 +27,10 @@ export function companyRange(exp: Experience): string {
   const end = ends.includes('present') ? 'present' : ends.sort().at(-1)!;
   return formatRange(starts[0], end);
 }
+
+/** Id of a role on the page: company and start month, e.g. `wego-2026-01`. */
+export const roleAnchor = (exp: Experience, role: Role) =>
+  `${exp.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${role.start}`;
 
 export const NBSP = '\u00a0';
 /** Non-breaking spaces around → and × keep "2 → 3" and "Shop × Tokopedia" on one line. */

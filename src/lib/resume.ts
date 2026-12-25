@@ -53,6 +53,9 @@ export async function getPublished(): Promise<ResumeVersion> {
 
 export type PdfVariant = 'full' | 'compact';
 
+/** Public URL of each PDF, as linked from the page. */
+export type Downloads = Record<PdfVariant, string>;
+
 /** Page budget per PDF variant (guidelines/RESUME-BEST-PRACTICE-CONTENT.md § Structure). */
 export const PDF_MAX_PAGES: Record<PdfVariant, number> = { full: 2, compact: 1 };
 

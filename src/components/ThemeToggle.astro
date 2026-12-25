@@ -1,18 +1,16 @@
----
-import Icon from './Icon.astro';
----
-
 <button
   type="button"
   id="theme-toggle"
-  class="btn btn-ghost btn-square size-11 aria-pressed:[--btn-bg:transparent] aria-pressed:[--btn-border:transparent] aria-pressed:hover:[--btn-bg:var(--color-base-200)]"
+  class="absolute top-0 -right-2 grid size-11 cursor-pointer place-items-center rounded-field hover:bg-base-200 print:hidden"
   aria-label="Dark mode"
   aria-pressed="false"
   title="Toggle dark mode"
   hidden
 >
-  <Icon name="moon" class="theme-moon size-[18px]" />
-  <Icon name="sun" class="theme-sun size-[18px]" />
+  <svg viewBox="0 0 24 24" class="size-5" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+    <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path>
+  </svg>
 </button>
 
 <script>

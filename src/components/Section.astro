@@ -1,0 +1,24 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  /** Heading above the content instead of beside it, for sections whose entries fill the label column. */
+  stacked?: boolean;
+}
+
+const { id, title, stacked = false } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={`${id}-heading`}
+  class:list={['border-t-2 border-base-content pt-5 pb-10 lg:pb-14', !stacked && 'label-grid']}
+>
+  <h2
+    id={`${id}-heading`}
+    class:list={['mb-4 text-xl leading-snug font-bold tracking-[-0.01em] text-primary', stacked && 'lg:mb-6']}
+  >
+    {title}
+  </h2>
+  <slot />
+</section>

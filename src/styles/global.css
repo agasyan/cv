@@ -4,7 +4,7 @@
 @plugin "daisyui" {
   themes: false;
   /* Only the components the page uses (guidelines/DESIGN.md § Components). */
-  include: button, badge, timeline, alert;
+  include: button, alert;
 }
 
 @plugin "daisyui/theme" {
@@ -13,34 +13,20 @@
   prefersdark: false;
   color-scheme: light;
   --color-base-100: #ffffff;
-  --color-base-200: #faf9f5;
-  --color-base-300: #e7e3d8;
-  --color-base-content: #3d3d3a;
-  --color-primary: #0f766e;
+  --color-base-200: #eef0f9;
+  --color-base-300: #d6d9e4;
+  --color-base-content: #14172a;
+  --color-primary: #2b3a8f;
   --color-primary-content: #ffffff;
-  --color-secondary: #115e59;
-  --color-secondary-content: #ffffff;
-  --color-accent: #efe7d8;
-  --color-accent-content: #3d3d3a;
-  --color-neutral: #3d3d3a;
-  --color-neutral-content: #faf9f5;
-  --color-info: #0f766e;
-  --color-info-content: #ffffff;
-  --color-success: #788c5d;
-  --color-success-content: #ffffff;
-  --color-warning: #c78e3f;
-  --color-warning-content: #1a1815;
-  --color-error: #b04a3f;
-  --color-error-content: #ffffff;
-  --radius-selector: 0.25rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
+  --color-warning: #8a5a00;
+  --color-warning-content: #ffffff;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
   --size-field: 0.25rem;
-  --border: 1px;
+  --border: 1.5px;
   --depth: 0;
   --noise: 0;
-  --muted: #66645c;
+  --muted: #555a70;
 }
 
 @plugin "daisyui/theme" {
@@ -48,44 +34,45 @@
   default: false;
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #2a2824;
-  --color-base-200: #1a1815;
-  --color-base-300: #3a3630;
-  --color-base-content: #d8d6ce;
-  --color-primary: #2dd4bf;
-  --color-primary-content: #10302c;
-  --color-secondary: #5eead4;
-  --color-secondary-content: #10302c;
-  --color-accent: #4a4033;
-  --color-accent-content: #edebe3;
-  --color-neutral: #d8d6ce;
-  --color-neutral-content: #1a1815;
-  --color-info: #2dd4bf;
-  --color-info-content: #10302c;
-  --color-success: #9cb07a;
-  --color-success-content: #10302c;
+  --color-base-100: #12141f;
+  --color-base-200: #1e2233;
+  --color-base-300: #30354a;
+  --color-base-content: #e3e5ee;
+  --color-primary: #b3bdff;
+  --color-primary-content: #12141f;
   --color-warning: #e0a961;
-  --color-warning-content: #1a1815;
-  --color-error: #d8716a;
-  --color-error-content: #1a1815;
-  --radius-selector: 0.25rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
+  --color-warning-content: #12141f;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
   --size-field: 0.25rem;
-  --border: 1px;
+  --border: 1.5px;
   --depth: 0;
   --noise: 0;
-  --muted: #a3a096;
+  --muted: #a2a7bc;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../assets/fonts/SchibstedGrotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
 }
 
 @theme {
-  --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
   --color-muted: var(--muted);
+}
+
+/* The one grid of the page: a 15rem label column beside the content. */
+@utility label-grid {
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 3rem;
+  }
 }
 
 @layer base {
@@ -97,30 +84,25 @@
   }
   body {
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.6;
   }
   @media (min-width: 640px) {
     body { font-size: 1.0625rem; }
   }
-  h1, h2, h3 {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    font-optical-sizing: auto;
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
   }
   :focus-visible {
     outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
-/* Theme toggle shows the icon of the theme you would switch to. */
-.theme-sun { display: none; }
-[data-theme="paper-dark"] .theme-sun { display: inline-block; }
-[data-theme="paper-dark"] .theme-moon { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .theme-sun { display: inline-block; }
-  :root:not([data-theme]) .theme-moon { display: none; }
+/* The role reached from the "At a glance" table. */
+.role:target h4 {
+  background: var(--color-base-200);
+  box-shadow: -0.35rem 0 0 var(--color-base-200), 0.35rem 0 0 var(--color-base-200);
 }
 
 .skip-link {
@@ -137,22 +119,16 @@
     color-scheme: light;
     --color-base-100: #ffffff;
     --color-base-200: #ffffff;
-    --color-base-300: #e7e3d8;
-    --color-base-content: #2b2a27;
-    --color-primary: #0f766e;
-    --color-primary-content: #ffffff;
-    --color-accent: #efe7d8;
-    --color-accent-content: #3d3d3a;
-    --muted: #5f5e57;
-    /* Bullet dots, the timeline dot and highlights are backgrounds; keep them on paper. */
+    --color-base-300: #d6d9e4;
+    --color-base-content: #14172a;
+    --color-primary: #2b3a8f;
+    --muted: #555a70;
+    /* Bullet dots are backgrounds; keep them on paper. */
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  /* Keep bullets and project cards whole. Not the timeline's `ol > li`: a whole company would jump a page. */
-  #resume ul > li,
-  #resume article { break-inside: avoid; }
-  #resume h2,
-  #resume h3,
-  #resume h4 { break-after: avoid; }
+  html { font-size: 75%; }
+  li { break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
   @page { size: A4; margin: 14mm; }
 }

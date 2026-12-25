@@ -1,6 +1,5 @@
 ---
-import '@fontsource-variable/source-sans-3';
-import '@fontsource-variable/source-serif-4/opsz.css';
+import fontUrl from '../assets/fonts/SchibstedGrotesk.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -32,10 +31,10 @@ const canonicalUrl = canonical === false ? null : new URL(canonical, Astro.site)
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
     {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
-    {/* The browser bar sits on the sticky header, so it takes the header's base-100, not the page's base-200. */}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#2a2824" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#12141f" media="(prefers-color-scheme: dark)" />
     <meta name="twitter:card" content="summary" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       try {
@@ -44,8 +43,10 @@ const canonicalUrl = canonical === false ? null : new URL(canonical, Astro.site)
       } catch {}
     </script>
   </head>
-  <body class="min-h-dvh bg-base-200 text-base-content antialiased">
-    <a href="#resume" class="skip-link btn h-11 min-h-11">Skip to content</a>
-    <slot />
+  <body class="bg-base-100 text-base-content antialiased">
+    <a href="#main" class="skip-link btn h-11">Skip to content</a>
+    <div class="mx-auto max-w-[70rem] p-5 sm:p-8">
+      <slot />
+    </div>
   </body>
 </html>

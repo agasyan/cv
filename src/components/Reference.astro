@@ -1,0 +1,74 @@
+---
+import Inline from './Inline.astro';
+import Section from './Section.astro';
+import type { Resume } from '../lib/resume';
+
+type Props = Pick<Resume, 'skills' | 'education' | 'publications' | 'certifications'>;
+
+const { skills, education, publications, certifications } = Astro.props;
+---
+
+<Section id="skills" title="Skills">
+  <dl class="divide-y divide-base-300">
+    {
+      skills.map((group) => (
+        <div class="py-2.5 first:pt-0 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+          <dt class="font-semibold">{group.group}</dt>
+          <dd>
+            <Inline items={group.items} />
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</Section>
+
+{
+  education.length > 0 && (
+    <Section id="education" title="Education">
+      <ul class="space-y-4">
+        {education.map((e) => (
+          <li class="sm:flex sm:justify-between sm:gap-6">
+            <div>
+              <h3 class="font-semibold">{e.degree}</h3>
+              <p>
+                {e.school}
+                {e.gpa && ` · GPA ${e.gpa}`}
+              </p>
+            </div>
+            <p class="whitespace-nowrap text-muted tabular-nums">
+              {e.start} – {e.end}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+{
+  publications.length > 0 && (
+    <Section id="publications" title={publications.length > 1 ? 'Publications' : 'Publication'}>
+      <ul class="space-y-4">
+        {publications.map((p) => (
+          <li>
+            <p class="text-pretty">“{p.title}”</p>
+            <p class="text-muted">{p.venue}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+{
+  certifications.length > 0 && (
+    <Section id="certifications" title="Certifications">
+      <ul class="space-y-2">
+        {certifications.map((c) => (
+          <li>{c}</li>
+        ))}
+      </ul>
+    </Section>
+  )
+}

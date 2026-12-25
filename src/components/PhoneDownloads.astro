@@ -1,0 +1,31 @@
+---
+import { pdfFileName, type ResumeVersion } from '../lib/resume';
+
+// Local-only downloads with the phone number from .env. Guarded by DEV here and in Masthead.astro,
+// so a production build neither renders them nor inlines the phone value into its chunks.
+interface Props {
+  current: ResumeVersion;
+}
+
+const { current } = Astro.props;
+const hasPhone = import.meta.env.DEV && Boolean(import.meta.env.RESUME_PHONE?.trim());
+const links = [
+  { label: 'Full PDF', href: `/resume/${current.id}-with-phone.pdf`, file: pdfFileName(current, 'full') },
+  { label: '1-page PDF', href: `/resume/${current.id}-compact-with-phone.pdf`, file: pdfFileName(current, 'compact') },
+];
+---
+
+<p class="mt-2 flex flex-wrap items-center gap-x-4 text-[0.9375rem] text-muted print:hidden">
+  <span class="inline-flex min-h-11 items-center">Local only, with phone:</span>
+  {
+    hasPhone ? (
+      links.map((l) => (
+        <a href={l.href} download={l.file} class="inline-flex min-h-11 items-center underline hover:text-primary">
+          {l.label}
+        </a>
+      ))
+    ) : (
+      <span>Set RESUME_PHONE in .env to enable.</span>
+    )
+  }
+</p>

@@ -5,7 +5,7 @@ interface Props {
   text: string;
 }
 
-// `**x**` becomes the accent highlight (guidelines/DESIGN.md § Palette) and never wraps inside.
+// `**x**` is bold and never wraps inside.
 // Long slash-joined terms ("Sponsored/Recommended/Other") may break after each slash on phones;
 // short ones ("CI/CD") stay intact.
 const MIN_BREAKABLE_LENGTH = 18;
@@ -25,7 +25,7 @@ const segments = parseEmphasis(Astro.props.text);
 {
   segments.map((s) =>
     s.strong ? (
-      <strong class="rounded-sm bg-accent px-[0.2em] font-semibold whitespace-nowrap text-accent-content [box-decoration-break:clone]">
+      <strong class="font-bold whitespace-nowrap">
         {s.text}
       </strong>
     ) : (

@@ -51,14 +51,14 @@ All content lives in `src/data/resumes/YYYY-MM.yaml`, validated by the schema in
 |---|---|
 | `profile` | Name, headline, email, LinkedIn, GitHub, location |
 | `summary`, `summaryCompact` | Summary for the full resume, and a shorter one for the 1-page PDF |
-| `highlights` | The headline numbers in the band under the summary (web only) |
+| `highlights`, a role's `badge` | Not rendered; older versions use them |
 | `experience` | Companies, each with `roles` and their `bullets`; optional `stack` line |
 | `projects` | Side projects with bullets and a stack list |
 | `education`, `publications`, `certifications`, `skills` | The rest |
 
 Writing rules:
 
-- `**text**` marks the one number in a bullet a recruiter should see. It becomes a highlight on the web and bold in the PDF.
+- `**text**` marks the one number in a bullet a recruiter should see. It is bold on the web and in the PDFs.
 - `compact: [1, 3]` on a role or project picks which bullets (1-based) the 1-page PDF keeps. Without it, only the first bullet is kept. `compact: false` on a skill group leaves it out of the 1-page PDF.
 - Content rules, voice and design rules are in [`guidelines/`](#guidelines).
 
@@ -84,7 +84,7 @@ Both are A4, single column, with embedded fonts and no tables or images, so appl
 ## Phone number (local only)
 
 1. `cp .env.example .env`, then set `RESUME_PHONE` in `.env`.
-2. Run `npm run dev` (restart it after editing `.env`). A bar under the header offers the full and 1-page PDFs with your number in the contact line.
+2. Run `npm run dev` (restart it after editing `.env`). A line under the download buttons offers the full and 1-page PDFs with your number in the contact line.
 
 `.env` is gitignored, and production builds never use the phone value.
 
@@ -129,8 +129,9 @@ src/
   lib/format.ts                dates, **bold** markup, links
   lib/git.ts                   last commit date for the footer
   assets/profile.jpg           photo (web only)
-  components/ResumeView.astro  the resume: header, summary, numbers, then Experience, Sidebar and Projects
-  components/                  those sections, site header and footer, icons
+  assets/fonts/                web font
+  components/ResumePage.astro  the page: Masthead, Glance, summary, Experience, Projects, Reference, SiteFooter
+  components/                  those parts, on the shared Section and Entry grid
   layouts/Base.astro           <head>, theme boot script, skip link
   pages/index.astro            the published resume
   pages/resume.pdf.ts          full PDF
@@ -169,4 +170,4 @@ deploy.json                    the last deploy; written and committed by npm run
 
 - **Code:** MIT, see [`LICENSE`](LICENSE). Fork it for your own resume.
 - **Resume content and photo** (`src/data/resumes/`, `src/assets/profile.jpg`): mine, all rights reserved. Replace them with your own.
-- **Third-party parts** (fonts, icons, Tailwind CSS, daisyUI) keep their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+- **Third-party parts** (fonts, Tailwind CSS, daisyUI) keep their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).

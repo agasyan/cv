@@ -1,7 +1,7 @@
 ---
 import BulletList from './BulletList.astro';
-import Inline from './Inline.astro';
-import { meta, sectionHeading, titleRow } from './classes';
+import Entry from './Entry.astro';
+import Section from './Section.astro';
 import { formatRange, profileUrl } from '../lib/format';
 import type { Resume } from '../lib/resume';
 
@@ -14,41 +14,21 @@ const { projects } = Astro.props;
 
 {
   projects.length > 0 && (
-    <section aria-labelledby="projects" class="mt-14">
-      <h2 id="projects" class={sectionHeading}>
-        Projects <span class="h-px flex-1 bg-base-300" aria-hidden="true" />
-      </h2>
+    <Section id="projects" title="Projects" stacked>
       {projects.map((p) => (
-        <article class="mt-7 rounded-box border border-base-300 bg-base-200 p-5 sm:p-7 lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
-          <div class="min-w-0">
-            <div class={titleRow}>
-              <h3 class="text-[1.375rem] leading-tight text-balance">
-                {p.url ? (
-                  <a href={profileUrl(p.url)} class="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary hover:underline">
-                    {p.name}
-                  </a>
-                ) : (
-                  p.name
-                )}
-              </h3>
-              <p class={`${meta} whitespace-nowrap`}>{formatRange(p.start, p.end)}</p>
-            </div>
-            <p class={`${meta} mt-1`}>{p.tagline}</p>
-            <BulletList bullets={p.bullets} class="mt-4" />
-          </div>
-          <div class="mt-6 border-t border-base-300 pt-5 lg:mt-0 lg:border-t-0 lg:border-s lg:ps-8 lg:pt-1">
-            <h4 class="text-sm font-semibold text-muted">Stack</h4>
-            <p class="mt-2 text-[0.9375rem] leading-relaxed lg:hidden">
-              <Inline items={p.stack} />
-            </p>
-            <ul class="mt-2 hidden space-y-1 text-[0.9375rem] lg:block">
-              {p.stack.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </article>
+        <Entry name={p.name} dates={formatRange(p.start, p.end)} stack={p.stack}>
+          <p class="max-w-[38rem] text-pretty">{p.tagline}</p>
+          <BulletList bullets={p.bullets} />
+          {p.url && (
+            <a
+              href={profileUrl(p.url)}
+              class="mt-2 inline-flex min-h-11 items-center wrap-anywhere underline hover:text-primary"
+            >
+              {p.url}
+            </a>
+          )}
+        </Entry>
       ))}
-    </section>
+    </Section>
   )
 }

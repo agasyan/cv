@@ -125,10 +125,12 @@ src/
   config.ts                    PUBLISHED_VERSION: which version is live
   content.config.ts            resume schema (Zod)
   data/resumes/YYYY-MM.yaml    one file per version
-  lib/resume.ts                version loading, dates, PDF page budgets
+  lib/resume.ts                version loading, compact picks, PDF page budgets
+  lib/format.ts                dates, **bold** markup, links
   lib/git.ts                   last commit date for the footer
   assets/profile.jpg           photo (web only)
-  components/                  page sections, header, footer, icons
+  components/ResumeView.astro  the resume: header, summary, numbers, then Experience, Sidebar and Projects
+  components/                  those sections, site header and footer, icons
   layouts/Base.astro           <head>, theme boot script, skip link
   pages/index.astro            the published resume
   pages/resume.pdf.ts          full PDF

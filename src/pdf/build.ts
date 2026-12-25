@@ -6,14 +6,10 @@
 import path from 'node:path';
 import pdfmake from 'pdfmake';
 import type { Content, ContentText, TDocumentDefinitions } from 'pdfmake/interfaces';
+import { companyRange, formatRange, glueSymbols, NBSP, parseEmphasis, profileUrl } from '../lib/format';
 import {
   compactBullets,
-  companyRange,
-  formatRange,
-  glueSymbols,
-  parseEmphasis,
   PDF_MAX_PAGES,
-  profileUrl,
   type Experience,
   type PdfVariant,
   type Project,
@@ -58,19 +54,18 @@ const SEP = '  ·  ';
 
 // The 1-page variant is denser: smaller type, tighter margins and section spacing.
 const LAYOUT = {
-  full: { fontSize: 9.8, lineHeight: 1.1, marginY: 36, headingSize: 12.5, headingTop: 8, ruleGap: 4.5, bulletGap: 1.5, entryGap: 6 },
-  compact: { fontSize: 9.2, lineHeight: 1.05, marginY: 28, headingSize: 11.5, headingTop: 6, ruleGap: 3, bulletGap: 1, entryGap: 4 },
+  full: { compact: false, fontSize: 9.8, lineHeight: 1.1, marginY: 36, headingSize: 12.5, headingTop: 8, ruleGap: 4.5, bulletGap: 1.5, entryGap: 6 },
+  compact: { compact: true, fontSize: 9.2, lineHeight: 1.05, marginY: 28, headingSize: 11.5, headingTop: 6, ruleGap: 3, bulletGap: 1, entryGap: 4 },
 } as const;
-let layout: (typeof LAYOUT)[keyof typeof LAYOUT] = LAYOUT.full;
+type Layout = (typeof LAYOUT)[PdfVariant];
 
-export interface PdfOptions {
+interface PdfOptions {
   /** `full` is at most 2 pages, `compact` exactly 1 (fewer bullets, shorter summary). Default `full`. */
   variant?: PdfVariant;
   /** Printed in the contact line. Only passed for local downloads, never for the public PDF. */
   phone?: string;
 }
 
-const NBSP = '\u00a0';
 /** A " · " list that wraps only between items ("GitHub Actions" never splits). */
 const inlineList = (items: string[]) => items.map((i) => i.replaceAll(' ', NBSP)).join(' · ');
 
@@ -82,7 +77,7 @@ const stackLine = (items: string[]): Content => ({ text: `Stack: ${inlineList(it
 
 // Each bullet is its own unbreakable block, so no bullet splits across a page break.
 // The marker is a real "•" character, which ATS parsers use to detect list items.
-const bullet = (content: ContentText['text'], marginTop = 0): Content => ({
+const bullet = (layout: Layout, content: ContentText['text'], marginTop = 0): Content => ({
   stack: [
     {
       columns: [
@@ -95,8 +90,8 @@ const bullet = (content: ContentText['text'], marginTop = 0): Content => ({
   margin: [6, marginTop, 0, layout.bulletGap],
 });
 
-const bulletList = (bullets: string[], first: boolean): Content[] =>
-  bullets.map((b, i) => bullet(rich(b), first && i === 0 ? 2.5 : 0));
+const bulletList = (layout: Layout, bullets: string[], first: boolean): Content[] =>
+  bullets.map((b, i) => bullet(layout, rich(b), first && i === 0 ? 2.5 : 0));
 
 const dated = (left: Content, date: string): Content => ({
   columns: [
@@ -105,7 +100,7 @@ const dated = (left: Content, date: string): Content => ({
   ],
 });
 
-function section(title: string, blocks: Content[]): Content[] {
+function section(layout: Layout, title: string, blocks: Content[]): Content[] {
   const heading: Content[] = [
     { text: title, font: 'Serif', fontSize: layout.headingSize, margin: [0, layout.headingTop, 0, 2] },
     {
@@ -126,7 +121,8 @@ function roleTitle(role: Role): Content {
   };
 }
 
-function experienceBlocks(exp: Experience, index: number, compact: boolean): Content[] {
+function experienceBlocks(layout: Layout, exp: Experience, index: number): Content[] {
+  const { compact } = layout;
   const place = [exp.descriptor, exp.location].filter(Boolean).join(' · ');
   const companyLine = dated(
     { text: [{ text: exp.company, font: 'Serif', fontSize: 11 }, { text: `${SEP}${place}`, color: MUTED, fontSize: 9.4 }] },
@@ -144,16 +140,17 @@ function experienceBlocks(exp: Experience, index: number, compact: boolean): Con
       stack: [
         ...(r === 0 ? [companyLine, ...stack] : []),
         { stack: [title], margin: [0, r === 0 ? 1.5 : 6, 0, 0] },
-        ...(firstBullet ? bulletList([firstBullet], true) : []),
+        ...(firstBullet ? bulletList(layout, [firstBullet], true) : []),
       ],
       unbreakable: true,
       margin: [0, r === 0 && index > 0 ? layout.entryGap : 0, 0, 0],
     };
-    return [head, ...bulletList(restBullets, false)];
+    return [head, ...bulletList(layout, restBullets, false)];
   });
 }
 
-function projectBlocks(p: Project, index: number, compact: boolean): Content[] {
+function projectBlocks(layout: Layout, p: Project, index: number): Content[] {
+  const { compact } = layout;
   const bullets = compact ? compactBullets(p.bullets, p.compact, p.name) : p.bullets;
   const [firstBullet, ...restBullets] = bullets;
   const head: Content = {
@@ -169,14 +166,14 @@ function projectBlocks(p: Project, index: number, compact: boolean): Content[] {
         formatRange(p.start, p.end),
       ),
       ...(compact ? [] : [{ text: p.tagline, color: MUTED, margin: [0, 1, 0, 0] } as Content]),
-      ...(firstBullet ? bulletList([firstBullet], true) : []),
+      ...(firstBullet ? bulletList(layout, [firstBullet], true) : []),
     ],
     unbreakable: true,
     margin: [0, index > 0 ? layout.entryGap : 0, 0, 0],
   };
   // A project with no compact bullets prints as its heading only, without a bare stack line.
   const stack: Content[] = compact && bullets.length === 0 ? [] : [{ stack: [stackLine(p.stack)], margin: [15, 1, 0, 0] }];
-  return [head, ...bulletList(restBullets, false), ...stack];
+  return [head, ...bulletList(layout, restBullets, false), ...stack];
 }
 
 function referenceTitle(publications: number, certifications: number): string {
@@ -185,15 +182,14 @@ function referenceTitle(publications: number, certifications: number): string {
   return publications ? pubs : 'Certifications';
 }
 
-function buildDocDefinition(v: ResumeVersion, options: PdfOptions = {}): TDocumentDefinitions {
+function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): TDocumentDefinitions {
   const { profile, experience, projects, education, publications, certifications, skills } = v.data;
-  const compact = options.variant === 'compact';
-  layout = LAYOUT[compact ? 'compact' : 'full'];
+  const { compact } = layout;
   const summary = compact ? (v.data.summaryCompact ?? v.data.summary) : v.data.summary;
   const skillGroups = compact ? skills.filter((s) => s.compact !== false) : skills;
 
   const contact: ContentText['text'] = [
-    ...(options.phone ? [options.phone] : []),
+    ...(phone ? [phone] : []),
     { text: profile.email, link: `mailto:${profile.email}` },
     { text: profile.linkedin, link: profileUrl(profile.linkedin) },
     ...(profile.github ? [{ text: profile.github, link: profileUrl(profile.github) }] : []),
@@ -205,13 +201,14 @@ function buildDocDefinition(v: ResumeVersion, options: PdfOptions = {}): TDocume
     { text: profile.headline, font: 'SansSemiBold', fontSize: 11.5, color: ACCENT, margin: [0, 2, 0, 4] },
     { text: contact, fontSize: 9.4, color: MUTED },
 
-    ...section('Summary', [{ text: summary, lineHeight: 1.14 }]),
+    ...section(layout, 'Summary', [{ text: summary, lineHeight: 1.14 }]),
 
-    ...section('Experience', experience.flatMap((exp, i) => experienceBlocks(exp, i, compact))),
+    ...section(layout, 'Experience', experience.flatMap((exp, i) => experienceBlocks(layout, exp, i))),
 
-    ...(projects.length ? section('Projects', projects.flatMap((p, i) => projectBlocks(p, i, compact))) : []),
+    ...(projects.length ? section(layout, 'Projects', projects.flatMap((p, i) => projectBlocks(layout, p, i))) : []),
 
     ...section(
+      layout,
       'Skills',
       skillGroups.map((s) => ({
         text: [{ text: `${s.group}: `, bold: true }, inlineList(s.items)],
@@ -220,7 +217,7 @@ function buildDocDefinition(v: ResumeVersion, options: PdfOptions = {}): TDocume
     ),
 
     ...(education.length && compact
-      ? section('Education', [
+      ? section(layout, 'Education', [
           {
             text: education.flatMap((e, i) => [
               ...(i > 0 ? [SEP] : []),
@@ -233,6 +230,7 @@ function buildDocDefinition(v: ResumeVersion, options: PdfOptions = {}): TDocume
 
     ...(education.length && !compact
       ? section(
+          layout,
           'Education',
           education.map((e) => ({
             stack: [
@@ -247,9 +245,9 @@ function buildDocDefinition(v: ResumeVersion, options: PdfOptions = {}): TDocume
       : []),
 
     ...(!compact && (publications.length || certifications.length)
-      ? section(referenceTitle(publications.length, certifications.length), [
-          ...publications.map((p) => bullet([`“${p.title},” `, { text: p.venue, italics: true }])),
-          ...certifications.map((c) => bullet(c)),
+      ? section(layout, referenceTitle(publications.length, certifications.length), [
+          ...publications.map((p) => bullet(layout, [`“${p.title},” `, { text: p.venue, italics: true }])),
+          ...certifications.map((c) => bullet(layout, c)),
         ])
       : []),
   ];
@@ -280,7 +278,7 @@ function buildDocDefinition(v: ResumeVersion, options: PdfOptions = {}): TDocume
 /** Renders the PDF and fails if it runs past its page budget (full: 2, compact: 1). */
 export async function renderResumePdf(v: ResumeVersion, options: PdfOptions = {}): Promise<Uint8Array<ArrayBuffer>> {
   const variant = options.variant ?? 'full';
-  const doc = buildDocDefinition(v, options);
+  const doc = buildDocDefinition(v, LAYOUT[variant], options.phone);
   const footer = doc.footer as (page: number, count: number) => Content;
   let pageCount = 0;
   doc.footer = (page: number, count: number) => {

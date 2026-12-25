@@ -1,0 +1,85 @@
+---
+import Inline from './Inline.astro';
+import type { Resume } from '../lib/resume';
+
+type Props = Pick<Resume, 'skills' | 'education' | 'publications' | 'certifications'>;
+
+const { skills, education, publications, certifications } = Astro.props;
+const sidebarHeading = 'text-xl';
+const publicationHeading = publications.length > 1 ? 'Publications' : 'Publication';
+---
+
+<aside class="grid content-start gap-10 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-1 lg:gap-9">
+  <section aria-labelledby="skills" class="border-t border-base-300 pt-6 lg:border-t-0 lg:pt-1">
+    <h2 id="skills" class={sidebarHeading}>Skills</h2>
+    <dl class="mt-4 space-y-4">
+      {
+        skills.map((group) => (
+          <div>
+            <dt class="text-sm font-semibold text-muted">{group.group}</dt>
+            <dd class="mt-1 text-[0.9375rem] leading-relaxed">
+              <Inline items={group.items} />
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <div class="space-y-9">
+    {
+      education.length > 0 && (
+        <section aria-labelledby="education" class="border-t border-base-300 pt-6">
+          <h2 id="education" class={sidebarHeading}>
+            Education
+          </h2>
+          <ul class="mt-4 space-y-4">
+            {education.map((e) => (
+              <li class="text-[0.9375rem] leading-snug">
+                <p class="font-semibold">{e.degree}</p>
+                <p class="mt-0.5">{e.school}</p>
+                <p class="mt-0.5 text-muted tabular-nums">
+                  {e.start} – {e.end}
+                  {e.gpa && ` · GPA ${e.gpa}`}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      publications.length > 0 && (
+        <section aria-labelledby="publications" class="border-t border-base-300 pt-6">
+          <h2 id="publications" class={sidebarHeading}>
+            {publicationHeading}
+          </h2>
+          <ul class="mt-4 space-y-3">
+            {publications.map((p) => (
+              <li class="text-[0.9375rem] leading-snug">
+                <p>“{p.title}”</p>
+                <p class="mt-1 text-muted italic">{p.venue}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      certifications.length > 0 && (
+        <section aria-labelledby="certifications" class="border-t border-base-300 pt-6">
+          <h2 id="certifications" class={sidebarHeading}>
+            Certifications
+          </h2>
+          <ul class="mt-4 space-y-2 text-[0.9375rem] leading-snug">
+            {certifications.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</aside>

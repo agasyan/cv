@@ -1,4 +1,4 @@
-// `npm run deploy`: build, upload dist/ to Cloudflare Pages, then commit the deploy manifest (deploy.json).
+// `npm run deploy`: run every check, upload dist/ to Cloudflare Pages, then commit the deploy manifest (deploy.json).
 // Runs only on main, from a clean tree that is not behind origin/main, so every deploy is exactly one commit.
 // Skips when nothing changed since the last deploy; `npm run deploy -- --force` deploys anyway.
 import { execFileSync } from 'node:child_process';
@@ -63,7 +63,7 @@ if (last?.commit && !force) {
   }
 }
 
-run('The build', 'npm', ['run', 'build']);
+run('The checks', 'npm', ['run', 'verify']);
 run('The upload to Cloudflare Pages', 'npx', [
   '--yes',
   'wrangler@4',

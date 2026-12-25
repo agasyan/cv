@@ -140,6 +140,7 @@ src/
   pdf/build.ts                 PDF layout (pdfmake)
   pdf/fonts/                   fonts embedded in the PDFs
   styles/global.css            theme tokens (light and dark)
+AGENTS.md                      rules for AI coding agents
 guidelines/                    design, content and voice rules
 public/                        favicon, Cloudflare headers
 scripts/deploy.js              npm run deploy (main only)
@@ -156,7 +157,6 @@ deploy.json                    the last deploy; written and committed by npm run
 | [`guidelines/DESIGN.md`](guidelines/DESIGN.md) | Changing the UI or the PDFs |
 | [`guidelines/RESUME-BEST-PRACTICE-CONTENT.md`](guidelines/RESUME-BEST-PRACTICE-CONTENT.md) | Changing resume text |
 | [`guidelines/PERSONALIZED.md`](guidelines/PERSONALIZED.md) | Writing any copy, so it reads in my voice |
-| [`guidelines/antislop/`](guidelines/antislop/README.md) | The anti-slop counterparts of the three files above |
 
 ## Troubleshooting
 
@@ -169,4 +169,4 @@ deploy.json                    the last deploy; written and committed by npm run
 
 - **Code:** MIT, see [`LICENSE`](LICENSE). Fork it for your own resume.
 - **Resume content and photo** (`src/data/resumes/`, `src/assets/profile.jpg`): mine, all rights reserved. Replace them with your own.
-- **Third-party parts** (fonts, icons, Tailwind CSS, daisyUI, anti-slop rules) keep their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+- **Third-party parts** (fonts, icons, Tailwind CSS, daisyUI) keep their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).

@@ -8,7 +8,6 @@ This repository includes or bundles the following third-party material.
 | Source Sans 3, Source Serif 4 (web fonts via Fontsource) | npm packages `@fontsource-variable/*` | SIL Open Font License 1.1 |
 | Tailwind CSS | compiled into the site CSS | MIT, Copyright (c) Tailwind Labs, Inc. |
 | daisyUI | compiled into the site CSS | MIT, Copyright (c) 2020 Pouya Saadeghi |
-| anti-slop rule files | `guidelines/antislop/` | MIT, see `guidelines/antislop/LICENSE` |
 | Lucide icon paths (inlined SVG) | `src/components/Icon.astro` | ISC, reproduced below |
 
 ## Lucide

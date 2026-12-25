@@ -1,7 +1,6 @@
 /**
  * Renders a resume version to an ATS-safe PDF: A4, single column, real selectable text,
- * no tables or text boxes. Fonts are embedded Source Sans 3 and Source Serif 4 (OFL).
- * Styling follows guidelines/DESIGN.md § PDF.
+ * no tables or text boxes.
  */
 import path from 'node:path';
 import pdfmake from 'pdfmake';
@@ -52,7 +51,6 @@ const ACCENT = '#0f766e';
 const RULE = '#ddd8cb';
 const SEP = '  ·  ';
 
-// The 1-page variant is denser: smaller type, tighter margins and section spacing.
 const LAYOUT = {
   full: { compact: false, fontSize: 9.8, lineHeight: 1.1, marginY: 36, headingSize: 12.5, headingTop: 8, ruleGap: 4.5, bulletGap: 1.5, entryGap: 6 },
   compact: { compact: true, fontSize: 9.2, lineHeight: 1.05, marginY: 28, headingSize: 11.5, headingTop: 6, ruleGap: 3, bulletGap: 1, entryGap: 4 },

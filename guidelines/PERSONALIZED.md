@@ -1,6 +1,6 @@
 # PERSONALIZED.md: how Agas writes
 
-Use this before writing or editing any text in this repo: resume bullets, summaries, UI labels, docs. The goal is copy that reads like the owner wrote it, not like a model did. The anti-slop counterpart is the voice-calibration step in [`antislop/antislop-copywriting.md`](antislop/antislop-copywriting.md): match this profile first, then scrub the tells.
+Use this before writing or editing any text in this repo: resume bullets, summaries, UI labels, docs. The goal is copy that reads like the owner wrote it, not like a model did.
 
 ## Where this profile comes from
 

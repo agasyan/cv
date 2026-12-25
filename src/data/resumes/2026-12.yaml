@@ -11,7 +11,11 @@ changes:
   - "Wego: the upgrade bullet covers all 4 Rails services; the Umrah, ranking control, and Claude Code bullets match the current state."
   - "Wego: conversion import work and the 3 inherited ads services are one bullet."
   - "Projects: AI Explainer Videos has a measured render time and the current approval steps."
-  - "Skills: added ad budget caps."
+  - "Skills: added ad budget caps; one searchable term per item, and a shorter AI line."
+  - "Summaries: full sentences, and both now give the same facts in the same words."
+  - "CDP, ANN, CTR, and CVR spelled out once; KV store is now key-value store."
+  - "Publication: title as published, with volume, issue, and year."
+  - "1-page PDF: added search latency and the frameworks line."
 
 profile:
   name: Agas Yanpratama
@@ -22,17 +26,17 @@ profile:
   location: Bogor, Indonesia
 
 summary: >-
-  Senior backend engineer with 6 years of experience, 5+ in ads and search. Search-ads ranking at Tokopedia
-  (TopAds), search-ads delivery at TikTok, then ads ranking and partner monetization at Wego, promoted to
-  Senior within 12 months. Ships ranking and scoring models, A/B experiments, and ads services in Java, Go,
-  and Ruby on Rails, from tech plan to dark launch. Takes on new domains under deadline: shipped payment flows
-  for the Umrah booking MVP on time. Directs AI coding agents (plan first, tests and CI as gates, every diff
-  reviewed); builds agent pipelines with human approval checks.
+  Senior backend engineer with 6 years of experience, 5+ in ads and search. Worked on search-ads ranking at
+  Tokopedia (TopAds) and search-ads delivery at TikTok; now on ads ranking and partner monetization at Wego,
+  promoted to Senior within 12 months. Ships ranking and scoring models, A/B tests, and ads services in Java, Go,
+  and Ruby on Rails, from tech plan to dark launch. Takes on new domains under deadline: shipped card
+  payments and refunds for the Umrah booking MVP on time. Directs AI coding agents: plan first, tests and CI as
+  gates, every diff reviewed.
 
 summaryCompact: >-
-  Senior backend engineer, 6 years, 5+ in ads and search: Tokopedia (TopAds), TikTok, then Wego (Senior in
-  12 months). Ships ranking models and A/B experiments in Java, Go, and Ruby on Rails. Directs AI coding
-  agents: plan first, tests and CI as gates, every diff reviewed.
+  Senior backend engineer with 6 years of experience, 5+ in ads and search: Tokopedia (TopAds), TikTok, and now
+  Wego. Promoted to Senior within 12 months. Ships ranking and scoring models, A/B tests, and ads services in Java,
+  Go, and Ruby on Rails. Directs AI coding agents: plan first, tests and CI as gates, every diff reviewed.
 
 highlights:
   - value: 5+ yrs
@@ -42,7 +46,7 @@ highlights:
   - value: "+50%"
     label: sponsored slots per mobile search
   - value: 100+ RPS
-    label: new service, zero to production
+    label: partner-success service launched
 
 experience:
   - company: Wego
@@ -58,7 +62,7 @@ experience:
         compact: [1, 3, 4]
         bullets:
           - "Moved Flight Details ranking to the server: added Sponsored/Recommended/Other sections; logged full scoring data."
-          - "Built a partner ranking control end to end for an A/B test: Airflow pipeline, versioned KV store (sharded, circuit breaker), and a dark-launched gate."
+          - "Built a partner ranking control end to end for an A/B test: Airflow pipeline, versioned key-value store (sharded, circuit breaker), and a dark-launched gate."
           - "Built a hard budget cap for compare-unit ads across 3 services: ads leave search once their budget is spent; reused the existing Redis, with no new service or database."
           - "Moved 4 Rails services to Ruby 3.4 and Rails 7.2, one of them up 2 major Rails versions; a YJIT sizing fix then cut one service’s boot memory **~11%**, p95 flat."
           - "Built Datadog dashboards for 6 services, plus SLOs and 30+ monitors; retuned a noisy SLO alert and cut its on-call pages by **over 80%**."
@@ -73,7 +77,7 @@ experience:
         bullets:
           - "Designed a new eCPC-based ad-scoring model; its A/B test improved click and revenue performance, with per-variant scores logged to BigQuery."
           - "Raised sponsored-ad inventory **50%** (2 → 3 inline slots per mobile search) in the ranking service and per-platform config."
-          - "Launched a partner-success service at **100+ RPS** (PostgreSQL, CI/CD, Datadog, Sentry); added real-time ad targeting by CDP segment via a Redis cache and circuit breaker."
+          - "Launched a partner-success service at **100+ RPS** (PostgreSQL, CI/CD, Datadog, Sentry); added real-time ad targeting by customer data platform (CDP) segment via a Redis cache and circuit breaker."
 
   - company: TikTok
     location: Jakarta
@@ -83,7 +87,7 @@ experience:
         start: 2024-03
         end: 2025-01
         bullets:
-          - "Assessed whether the ANN retrieval model was production-ready for serving TikTok ads in Tokopedia search, during the TikTok Shop × Tokopedia integration."
+          - "Assessed whether the approximate nearest neighbor (ANN) retrieval model was production-ready for serving TikTok ads in Tokopedia search, during the TikTok Shop × Tokopedia integration."
           - "Redesigned the ads container service to hit the integration deadline without breaking the long-term architecture."
 
   - company: Tokopedia
@@ -95,9 +99,9 @@ experience:
         team: TopAds Search
         start: 2021-03
         end: 2024-03
-        compact: [1]
+        compact: [1, 2]
         bullets:
-          - "Lifted TopAds CTR **1–8%** and CVR 0.5–3% per ranking and relevance initiative, adding hundreds of millions of IDR in revenue at the same ROAS."
+          - "Lifted TopAds click-through rate (CTR) **1–8%** and conversion rate (CVR) 0.5–3% per ranking and relevance initiative, adding hundreds of millions of IDR in revenue at the same ROAS."
           - "Kept search latency under **500 ms** at peak traffic; raised cache-hit rates across the serving path."
           - "Turned PRDs into tech plans for 1–2 month projects and wrote incident RCAs; interviewed backend candidates."
 
@@ -121,7 +125,7 @@ projects:
     compact: [1]
     stack: [Python, Docker, Playwright, Kokoro TTS, whisper.cpp, ffmpeg]
     bullets:
-      - "Built an agent pipeline: Claude Code researches the topic, writes the script, and draws each scene as HTML/SVG; a person approves the intent and the preview."
+      - "Built an agent pipeline: Claude Code researches the topic, writes the script, and draws each scene as HTML/SVG; a person approves the story outline and the final preview."
       - "Kept every render offline in Docker, on open-source tools only; parallel pages and faster capture cut a 139-second video’s render **~48%** (2:38 → 1:22)."
 
 education:
@@ -131,26 +135,25 @@ education:
     start: 2022
     end: 2024
   - school: Universitas Indonesia
-    degree: B.S. Computer Science
+    degree: B.S. in Computer Science
     start: 2016
     end: 2020
 
 publications:
-  - title: "Analysis of the Success of Knowledge Management in Agile Teams: E-commerce in Indonesia"
-    venue: Indonesian Journal of Computer Science
+  - title: "Analysis The Success of Knowledge Management in Agile Team Study Case: Ecommerce in Indonesia"
+    venue: Indonesian Journal of Computer Science, 12(6), 2023
 
 skills:
   - group: Languages
     items: [Java, Go, Ruby, TypeScript, Python, SQL]
   - group: Frameworks
-    compact: false
     items: [Ruby on Rails, Spring Boot, React]
   - group: Ads & search
-    items: [Ads ranking & eCPC scoring, A/B experimentation, Ad budget caps, CTR/CVR optimization, ANN retrieval, Search relevance]
+    items: [Ads ranking, eCPC scoring, A/B testing, Ad budget caps, CTR/CVR optimization, ANN retrieval, Search relevance]
   - group: Data & infra
     items: [Elasticsearch, Redis, PostgreSQL, Kafka, NSQ, BigQuery, Airflow, Docker]
   - group: Observability & CI/CD
     compact: false
     items: [Datadog, Sentry, Grafana, Jenkins, GitHub Actions]
   - group: AI engineering
-    items: [Claude Code, Sub-agents and skills, Agent pipelines with human approval, Plan-first workflow, Test and CI gates]
+    items: [Claude Code, Sub-agents, AI agent pipelines, Human approval checks]

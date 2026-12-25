@@ -40,12 +40,12 @@ npm run preview   # serve dist/ at http://localhost:4321
 | `npm run build` | Build `dist/`: the site, `/resume.pdf` (full, ≤ 2 pages) and `/resume-compact.pdf` (1 page) |
 | `npm run preview` | Serve the built `dist/` |
 | `npm run check` | Type-check the Astro and TypeScript code |
-| `npm run verify` | Every check: types, build, page budgets, PDF text (every bullet), links, and a phone-number scan of `dist/` and the repo |
+| `npm run verify` | Every check: types, build, page budgets and PDF text of every version, links, colors, page layout (where Playwright is installed), and a phone-number scan of `dist/` and the repo |
 | `npm run deploy` | On `main` only: run `verify`, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
 
 ## Edit the resume
 
-All content lives in `src/data/resumes/YYYY-MM.yaml`, validated by the schema in `src/content.config.ts`. A missing or malformed field fails the build with a clear message (unknown field names are ignored, so check spelling).
+All content lives in `src/data/resumes/YYYY-MM.yaml`, validated by the schema in `src/content.config.ts`. A missing, misspelled or malformed field fails the build with a clear message.
 
 | Field | What it holds |
 |---|---|
@@ -70,7 +70,7 @@ Writing rules:
 3. Edit, then preview locally at `/v/2026-11/` (PDFs at `/resume/2026-11.pdf` and `/resume/2026-11-compact.pdf`).
 4. Publish by leaving `PUBLISHED_VERSION = 'latest'` in `src/config.ts`, or pin an older id such as `'2026-10'` to roll back.
 
-Preview routes exist only in `npm run dev`; production builds only the published version.
+Preview routes exist only in `npm run dev` and in the throwaway build that `npm run verify` checks; production builds only the published version.
 
 ## PDFs
 

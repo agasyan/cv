@@ -1,18 +1,18 @@
-// Local-only PDFs (`npm run dev`), never built for production:
+// Local-only PDFs, never in dist/. The ones with a phone exist only in `npm run dev`:
 //   /resume/2026-09.pdf                     full, no phone
 //   /resume/2026-09-compact.pdf             1 page, no phone
 //   /resume/2026-09-with-phone.pdf          full, with RESUME_PHONE from .env
 //   /resume/2026-09-compact-with-phone.pdf  1 page, with RESUME_PHONE from .env
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { getVersions, type PdfVariant, type ResumeVersion } from '../../lib/resume';
+import { getVersions, WITH_PREVIEWS, type PdfVariant, type ResumeVersion } from '../../lib/resume';
 import { renderResumePdf } from '../../pdf/build';
 
 export const getStaticPaths = (async () => {
-  if (!import.meta.env.DEV) return [];
+  if (!WITH_PREVIEWS) return [];
   const versions = await getVersions();
   return versions.flatMap((v) =>
     (['full', 'compact'] as const).flatMap((variant) =>
-      [false, true].map((withPhone) => ({
+      (import.meta.env.DEV ? [false, true] : [false]).map((withPhone) => ({
         params: { file: `${v.id}${variant === 'compact' ? '-compact' : ''}${withPhone ? '-with-phone' : ''}` },
         props: { v, variant, withPhone },
       })),

@@ -7,7 +7,7 @@ interface Props {
 
 // `**x**` is bold and never wraps inside.
 // Long slash-joined terms ("Sponsored/Recommended/Other") may break after each slash on phones;
-// short ones ("CI/CD") stay intact.
+// short ones ("CI/CD") stay intact. Number ranges ("0.5–3%") never wrap inside.
 const MIN_BREAKABLE_LENGTH = 18;
 
 /** Splits text into runs; `breakAfter` marks a slash where a line may wrap. */
@@ -25,7 +25,7 @@ const segments = parseEmphasis(Astro.props.text);
 {
   segments.map((s) =>
     s.strong ? (
-      <strong class="font-bold whitespace-nowrap">
+      <strong class="font-bold whitespace-nowrap text-primary">
         {s.text}
       </strong>
     ) : (
@@ -36,7 +36,7 @@ const segments = parseEmphasis(Astro.props.text);
             <wbr />
           </>
         ) : (
-          r.text
+          r.text.split(/(\d\S*–\S*\d\S*)/).map((t, i) => (i % 2 ? <span class="whitespace-nowrap">{t}</span> : t))
         ),
       )
     ),

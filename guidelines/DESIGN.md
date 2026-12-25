@@ -4,7 +4,7 @@ The design of the resume site and its PDFs, called "Index". Read it before any U
 
 ## Principle
 
-One grid. Labels on the left, evidence on the right, a dark rule above every section. Nothing decorative. The first screen is a linked table of every job and degree, because recruiters look for employers, titles and dates first.
+A recruiter who only skims should leave with four things: who this is, what they achieved, where they worked, and what they know. The first screen answers the first three: an indigo masthead with the name and four key numbers, then a linked table of every job and degree. Skills come next. Below that, one grid: labels on the left, evidence on the right, a dark rule above each section.
 
 ## Tokens
 
@@ -16,10 +16,12 @@ Set as daisyUI themes in `src/styles/global.css`. No raw hex in components, no T
 | `base-content` | `#14172a` | `#e3e5ee` | Text, 2px section rules |
 | `muted` | `#555a70` (6.8:1) | `#a2a7bc` (7.7:1) | Dates, teams, stack |
 | `base-300` | `#d6d9e4` | `#30354a` | 1px rules between entries |
-| `primary` | `#2b3a8f` (10:1) | `#b3bdff` (10.2:1) | Headline, section headings, buttons, bullets, focus ring |
+| `primary` | `#2b3a8f` (10:1) | `#b3bdff` (10.2:1) | Section headings, employers in the table, bold metrics, bullets, focus ring |
 | `base-200` | `#eef0f9` | `#1e2233` | Table row hover, linked role |
 
-Radius is 4px on the photo and buttons. No shadows, gradients, cards or badges. When the page colors change, update `theme-color` in `src/layouts/Base.astro` and `public/favicon.svg`.
+The masthead (`.band`) redefines the same tokens, the same in light and dark: `#1f2a6b` band, white text, `#cdd3f3` muted (8.9:1), and `highlight` `#ffd27a` (9.2:1) for the key numbers only.
+
+The photo is round; buttons have a 4px radius. No shadows, gradients, cards or badges. When the page colors change, update `theme-color` in `src/layouts/Base.astro` and `public/favicon.svg`.
 
 ## Typography
 
@@ -27,11 +29,13 @@ One family, **Schibsted Grotesk**. `src/assets/fonts/` holds the variable web fo
 
 | Role | Size / weight |
 |---|---|
-| Name | `clamp(2.5rem, 11.5vw, 5.25rem)` / 800, line 0.98 |
-| Headline, section heading | 1.25rem / 600 and 700, primary |
+| Name | `clamp(2.5rem, 8vw, 5.25rem)` / 800, line 0.98 |
+| Key numbers | 1.75rem, 2.25rem from 1024px / 800 |
+| Headline | 1.25rem, 1.5rem from 1024px / 600 |
+| Section heading | 1.25rem / 700, primary |
 | Company, project | 1.5rem / 700 |
 | Job title | 1.125rem / 700 |
-| Summary | 1.125rem / 400, max 40rem |
+| Summary | First sentence 1.5rem / 700, the rest as body, max 40rem |
 | Body, bullets | 1rem, 1.0625rem from 640px, line 1.6, max 38rem |
 | Label column details | 0.9375rem, muted |
 
@@ -39,14 +43,15 @@ Dates use tabular figures and never wrap. Sentence case everywhere.
 
 ## Web page
 
-Order: masthead (photo, name, headline, contacts, PDF buttons, theme button), At a glance, Summary, Experience, Projects, Skills, Education, Publication, Certifications when present, footer. `Section.astro` and `Entry.astro` hold the grid; use them for anything new.
+Order: masthead (photo, name, headline, contacts, PDF buttons, key numbers, theme button), At a glance, Summary, Skills, Experience, Projects, Education, Publication, Certifications when present, footer. `Section.astro` and `Entry.astro` hold the grid; use them for anything new.
 
 | Width | Layout |
 |---|---|
-| < 640px | One column. Photo 88px. Glance rows show the title, then "Company · dates". |
+| < 640px | One column. Photo 88px. Key numbers 2 × 2. LinkedIn and GitHub show as names. Glance rows show the title, then "Company · dates". |
 | 640–1023px | Glance rows become three columns with dates on the right. Skills get two columns. |
 | ≥ 1024px | 15rem label column, 3rem gap, content. The company label stays in view beside its bullets. |
 
+- **Key numbers** come from `highlights` in the YAML. Every figure must also be in a bullet.
 - **At a glance** is built from the YAML: one row per role, then one per degree. A role links to its section, which gets a tint behind its title.
 - **Download PDF** is the only filled button; **1-page PDF** is outlined. daisyUI is built with `include: button, alert` only.
 - **Motion:** none, except smooth scroll without reduced motion.
@@ -60,7 +65,7 @@ Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages ma
 
 - A4, one column, real selectable text, ATS-safe: no tables, text boxes, images or icons. Contact details sit in the body, not a header.
 - **Type size adapts.** The build tries 10.4pt first and steps down until the PDF fits its budget (smallest: 9.4pt full, 9.2pt compact). It fails only if the smallest does not fit.
-- Same look as the web: a dark rule above each section, headings and bullets in primary, dates on the right.
+- Same look as the web, but formal: white paper with a thin indigo bar on top, a dark rule above each section, headings, metrics and bullets in primary, dates on the right. The first sentence of the summary is semibold. No key-numbers line: the figures already stand out in the bullets.
 - Words with a hyphen or slash never break across lines, because text extraction would join them ("per-variant" becomes "pervariant").
 - Bullets never split across pages, and a heading never sits alone at a page bottom.
 
@@ -81,7 +86,7 @@ Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages ma
 
 ## Delivery checklist
 
-- [ ] At 1280 × 900 the whole glance table shows without scrolling; at 390 × 844 the first two jobs do.
+- [ ] At 1280 × 900 the whole glance table shows without scrolling; at 390 × 844 the first two jobs do, below the key numbers.
 - [ ] No sideways scroll from 320 to 1920px, in light and dark.
 - [ ] Keyboard use, focus and the theme button work in Chrome, WebKit and Firefox.
 - [ ] No em dashes in page copy or PDF text.

@@ -51,14 +51,15 @@ All content lives in `src/data/resumes/YYYY-MM.yaml`, validated by the schema in
 |---|---|
 | `profile` | Name, headline, email, LinkedIn, GitHub, location |
 | `summary`, `summaryCompact` | Summary for the full resume, and a shorter one for the 1-page PDF |
-| `highlights`, a role's `badge` | Not rendered; older versions use them |
+| `highlights` | The headline numbers in the web masthead |
+| A role's `badge` | Not rendered; older versions use it |
 | `experience` | Companies, each with `roles` and their `bullets`; optional `stack` line |
 | `projects` | Side projects with bullets and a stack list |
 | `education`, `publications`, `certifications`, `skills` | The rest |
 
 Writing rules:
 
-- `**text**` marks the one number in a bullet a recruiter should see. It is bold on the web and in the PDFs.
+- `**text**` marks the one number in a bullet a recruiter should see. It is bold and in the accent color, on the web and in the PDFs.
 - `compact: [1, 3]` on a role or project picks which bullets (1-based) the 1-page PDF keeps. Without it, only the first bullet is kept. `compact: false` on a skill group leaves it out of the 1-page PDF.
 - Content rules, voice and design rules are in [`guidelines/`](#guidelines).
 
@@ -130,7 +131,7 @@ src/
   lib/git.ts                   last commit date for the footer
   assets/profile.jpg           photo (web only)
   assets/fonts/                web font
-  components/ResumePage.astro  the page: Masthead, Glance, summary, Experience, Projects, Reference, SiteFooter
+  components/ResumePage.astro  the page: Masthead, Glance, summary, Skills, Experience, Projects, Reference, SiteFooter
   components/                  those parts, on the shared Section and Entry grid
   layouts/Base.astro           <head>, theme boot script, skip link
   pages/index.astro            the published resume

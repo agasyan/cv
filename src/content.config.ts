@@ -37,7 +37,7 @@ const resumes = defineCollection({
     summary: z.string(),
     /** Shorter summary for the 1-page PDF. Falls back to `summary`. */
     summaryCompact: z.string().optional(),
-    /** Not rendered; kept because older versions use it. */
+    /** Headline numbers for the web masthead. Only reuse figures already stated in the bullets. */
     highlights: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     experience: z
       .array(

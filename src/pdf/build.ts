@@ -5,7 +5,7 @@
 import path from 'node:path';
 import pdfmake from 'pdfmake';
 import type { Content, ContentText, TDocumentDefinitions } from 'pdfmake/interfaces';
-import { companyRange, formatRange, glueSymbols, parseEmphasis, profileUrl } from '../lib/format';
+import { companyRange, formatRange, glueSymbols, parseEmphasis, profileUrl, splitLead } from '../lib/format';
 import {
   compactBullets,
   PDF_MAX_PAGES,
@@ -33,7 +33,8 @@ pdfmake.setUrlAccessPolicy(() => false);
 pdfmake.setLocalAccessPolicy((p) => p.startsWith(FONT_DIR));
 
 const PAGE_MARGIN_X = 48;
-const CONTENT_WIDTH = 595.28 - PAGE_MARGIN_X * 2; // A4 width in pt
+const PAGE_WIDTH = 595.28; // A4 in pt
+const CONTENT_WIDTH = PAGE_WIDTH - PAGE_MARGIN_X * 2;
 const INK = '#14172a';
 const MUTED = '#555a70';
 const ACCENT = '#2b3a8f';
@@ -81,7 +82,7 @@ const plain = (text: string): Inline[] =>
 
 // Metrics are bold and never wrap inside ("100+ RPS" stays on one line).
 const rich = (text: string): Inline[] =>
-  parseEmphasis(text).flatMap((s) => (s.strong ? [{ text: s.text, bold: true, noWrap: true }] : plain(s.text)));
+  parseEmphasis(text).flatMap((s) => (s.strong ? [{ text: s.text, bold: true, color: ACCENT, noWrap: true }] : plain(s.text)));
 
 const stackLine = ({ small, gap }: Layout, items: string[]): Content => ({
   text: ['Stack: ', ...inlineList(items)],
@@ -207,7 +208,7 @@ function referenceTitle(publications: number, certifications: number): string {
 function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): TDocumentDefinitions {
   const { profile, experience, projects, education, publications, certifications, skills } = v.data;
   const { compact, size, small, gap } = layout;
-  const summary = compact ? (v.data.summaryCompact ?? v.data.summary) : v.data.summary;
+  const [lead, restOfSummary] = splitLead(compact ? (v.data.summaryCompact ?? v.data.summary) : v.data.summary);
   const skillGroups = compact ? skills.filter((s) => s.compact !== false) : skills;
   const marginY = compact ? 36 : 40;
 
@@ -224,7 +225,7 @@ function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): T
     { text: profile.headline, font: 'SemiBold', fontSize: size + 1.6, color: ACCENT, margin: [0, 2, 0, 4] },
     { text: contact, fontSize: small, color: MUTED },
 
-    ...section(layout, 'Summary', [{ text: rich(summary) }]),
+    ...section(layout, 'Summary', [{ text: [{ text: `${lead} `, font: 'SemiBold' }, ...rich(restOfSummary)] }]),
     ...section(layout, 'Experience', experience.flatMap((exp, i) => experienceBlocks(layout, exp, i))),
     ...section(layout, 'Projects', projects.flatMap((p, i) => projectBlocks(layout, p, i))),
     ...section(
@@ -261,6 +262,7 @@ function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): T
     pageSize: 'A4',
     pageMargins: [PAGE_MARGIN_X, marginY, PAGE_MARGIN_X, marginY],
     language: 'en',
+    background: { canvas: [{ type: 'rect', x: 0, y: 0, w: PAGE_WIDTH, h: 10, color: ACCENT }] },
     info: {
       title: `${profile.name} | Resume`,
       author: profile.name,

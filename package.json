@@ -13,7 +13,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "deploy": "node scripts/deploy.js",
-    "verify": "node scripts/verify.js"
+    "verify": "node scripts/verify.js",
+    "look": "node scripts/look.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

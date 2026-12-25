@@ -78,7 +78,7 @@ Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages ma
 
 ## Accessibility
 
-- WCAG AA contrast for every text pairing. Compute the ratios again when a color changes.
+- WCAG AA contrast for every text pairing. `npm run verify` computes the ratios; update the ones in the token table when a color changes.
 - Links are underlined (glance rows on hover). Every link and button is at least 44px tall.
 - Skip link first in `<body>`. Visible focus rings. Dark mode follows the OS until the visitor picks one, and the choice persists.
 - Slash-joined terms of 18+ characters may wrap after each slash. Bold metrics never wrap.
@@ -86,8 +86,8 @@ Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages ma
 
 ## Delivery checklist
 
-- [ ] At 1280 × 900 the whole glance table shows without scrolling; at 390 × 844 the first two jobs do, below the key numbers.
-- [ ] No sideways scroll from 320 to 1920px, in light and dark.
+`npm run verify` checks page limits, PDF text, contrast, sideways scroll, link and button height, and that the glance table is in view. Check by hand:
+
+- [ ] The pictures from `npm run look` match this file, on phone and desktop, light and dark.
+- [ ] On a phone the first two jobs sit below the key numbers, and no bullet splits across PDF pages.
 - [ ] Keyboard use, focus and the theme button work in Chrome, WebKit and Firefox.
-- [ ] No em dashes in page copy or PDF text.
-- [ ] `npm run verify` passes; PDF text extracts in reading order; no bullet splits across pages.

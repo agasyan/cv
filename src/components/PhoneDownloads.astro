@@ -1,5 +1,6 @@
 ---
-import { pdfFileName, type ResumeVersion } from '../lib/resume';
+import type { ResumeVersion } from '../resume/load.ts';
+import { pdfFileName } from '../resume/variants.ts';
 
 // Local-only downloads with the phone number from .env. Guarded by DEV here and in Masthead.astro,
 // so a production build neither renders them nor inlines the phone value into its chunks.

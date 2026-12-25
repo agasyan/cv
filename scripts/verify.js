@@ -1,4 +1,4 @@
-// `npm run verify`: type-check, build, then check every resume version, the colors, the layout and the phone scan.
+// `npm run verify`: test, type-check, build, then check every resume version, the colors, the layout and the phone scan.
 // Prints only what is wrong.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -17,6 +17,7 @@ const problems = [];
 const expect = (ok, message) => ok || problems.push(message);
 
 const steps = {
+  'npm test': () => failure('npm', ['test']),
   'npm run check': () => failure('npm', ['run', 'check']),
   'npm run build': () => failure('npm', ['run', 'build']),
   'The build of all versions': () => buildPreviews(),

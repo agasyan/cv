@@ -1,8 +1,8 @@
 ---
 import Section from './Section.astro';
-import type { Resume } from '../lib/resume';
+import type { ResumeView } from '../resume/view.ts';
 
-type Props = Pick<Resume, 'education' | 'publications' | 'certifications'>;
+type Props = Pick<ResumeView, 'education' | 'publications' | 'certifications'>;
 
 const { education, publications, certifications } = Astro.props;
 ---
@@ -21,7 +21,7 @@ const { education, publications, certifications } = Astro.props;
               </p>
             </div>
             <p class="whitespace-nowrap text-muted tabular-nums">
-              {e.start} – {e.end}
+              {e.dates}
             </p>
           </li>
         ))}

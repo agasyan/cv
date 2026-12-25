@@ -2,12 +2,9 @@
 import BulletList from './BulletList.astro';
 import Entry from './Entry.astro';
 import Section from './Section.astro';
-import { companyRange, formatRange, glueSymbols, roleAnchor } from '../lib/format';
-import type { Resume } from '../lib/resume';
+import type { ResumeView } from '../resume/view.ts';
 
-interface Props {
-  experience: Resume['experience'];
-}
+type Props = Pick<ResumeView, 'experience'>;
 
 const { experience } = Astro.props;
 ---
@@ -17,19 +14,19 @@ const { experience } = Astro.props;
     experience.map((exp) => (
       <Entry
         name={exp.company}
-        dates={companyRange(exp)}
-        details={[exp.descriptor, exp.location].filter(Boolean).join(' · ')}
+        dates={exp.dates}
+        details={exp.place}
         stack={exp.stack}
       >
         {exp.roles.map((role) => (
-          <section id={roleAnchor(exp, role)} class="role mt-8 scroll-mt-4 first:mt-0">
+          <section id={role.id} class="role mt-8 scroll-mt-4 first:mt-0">
             <div class="flex flex-wrap items-baseline justify-between gap-x-6">
               <h4 class="text-lg leading-snug font-bold">{role.title}</h4>
-              {exp.roles.length > 1 && (
-                <p class="whitespace-nowrap text-muted tabular-nums">{formatRange(role.start, role.end)}</p>
+              {exp.hasSeveralRoles && (
+                <p class="whitespace-nowrap text-muted tabular-nums">{role.dates}</p>
               )}
             </div>
-            {role.team && <p class="text-muted">{glueSymbols(role.team)}</p>}
+            {role.team && <p class="text-muted">{role.team}</p>}
             <BulletList bullets={role.bullets} />
           </section>
         ))}

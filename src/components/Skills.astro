@@ -1,11 +1,9 @@
 ---
 import Inline from './Inline.astro';
 import Section from './Section.astro';
-import type { Resume } from '../lib/resume';
+import type { ResumeView } from '../resume/view.ts';
 
-interface Props {
-  skills: Resume['skills'];
-}
+type Props = Pick<ResumeView, 'skills'>;
 
 const { skills } = Astro.props;
 ---

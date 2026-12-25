@@ -1,22 +1,12 @@
 ---
 import Section from './Section.astro';
-import { formatRange, roleAnchor } from '../lib/format';
-import type { Resume } from '../lib/resume';
+import type { ResumeView } from '../resume/view.ts';
 
-type Props = Pick<Resume, 'experience' | 'education'>;
+interface Props {
+  rows: ResumeView['glance'];
+}
 
-const { experience, education } = Astro.props;
-const rows = [
-  ...experience.flatMap((exp) =>
-    exp.roles.map((role) => ({
-      href: `#${roleAnchor(exp, role)}`,
-      title: role.title,
-      place: exp.company,
-      dates: formatRange(role.start, role.end),
-    })),
-  ),
-  ...education.map((e) => ({ href: '#education', title: e.degree, place: e.school, dates: `${e.start} – ${e.end}` })),
-];
+const { rows } = Astro.props;
 ---
 
 <Section id="glance" title="At a glance">

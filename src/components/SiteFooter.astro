@@ -1,7 +1,8 @@
 ---
-import { lastContentCommitDate } from '../lib/git';
-import { formatDay, profileUrl } from '../lib/format';
-import { pdfFileName, type Downloads, type ResumeVersion } from '../lib/resume';
+import { lastContentCommitDate } from '../resume/git.ts';
+import type { ResumeVersion } from '../resume/load.ts';
+import { formatDay, withScheme } from '../resume/text.ts';
+import { pdfFileName, type Downloads } from '../resume/variants.ts';
 
 interface Props {
   current: ResumeVersion;
@@ -21,6 +22,6 @@ const link = 'inline-flex min-h-11 items-center underline hover:text-primary';
   <nav class="flex flex-wrap gap-x-6" aria-label="Footer">
     <a href={downloads.full} download={pdfFileName(current, 'full')} class={link}>Download PDF</a>
     <a href={downloads.compact} download={pdfFileName(current, 'compact')} class={link}>1-page PDF</a>
-    <a href={profileUrl(current.data.profile.linkedin)} class={link} rel="me">LinkedIn</a>
+    <a href={withScheme(current.data.profile.linkedin)} class={link} rel="me">LinkedIn</a>
   </nav>
 </footer>

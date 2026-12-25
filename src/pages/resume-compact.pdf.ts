@@ -1,8 +1,6 @@
 import type { APIRoute } from 'astro';
-import { getPublished } from '../lib/resume';
-import { renderResumePdf } from '../pdf/build';
+import { renderResumePdf } from '../pdf/build.ts';
+import { getPublished } from '../resume/load.ts';
 
 export const GET: APIRoute = async () =>
-  new Response(await renderResumePdf(await getPublished(), { variant: 'compact' }), {
-    headers: { 'Content-Type': 'application/pdf' },
-  });
+  new Response(await renderResumePdf(getPublished(), { variant: 'compact' }), { headers: { 'Content-Type': 'application/pdf' } });

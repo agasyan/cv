@@ -2,12 +2,9 @@
 import BulletList from './BulletList.astro';
 import Entry from './Entry.astro';
 import Section from './Section.astro';
-import { formatRange, profileUrl } from '../lib/format';
-import type { Resume } from '../lib/resume';
+import type { ResumeView } from '../resume/view.ts';
 
-interface Props {
-  projects: Resume['projects'];
-}
+type Props = Pick<ResumeView, 'projects'>;
 
 const { projects } = Astro.props;
 ---
@@ -16,12 +13,12 @@ const { projects } = Astro.props;
   projects.length > 0 && (
     <Section id="projects" title="Projects" stacked>
       {projects.map((p) => (
-        <Entry name={p.name} dates={formatRange(p.start, p.end)} stack={p.stack}>
+        <Entry name={p.name} dates={p.dates} stack={p.stack}>
           <p class="max-w-[38rem] text-pretty">{p.tagline}</p>
           <BulletList bullets={p.bullets} />
           {p.url && (
             <a
-              href={profileUrl(p.url)}
+              href={p.href}
               class="mt-2 inline-flex min-h-11 items-center wrap-anywhere underline hover:text-primary"
             >
               {p.url}

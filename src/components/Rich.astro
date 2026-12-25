@@ -1,8 +1,8 @@
 ---
-import { glueSymbols, parseEmphasis } from '../lib/format';
+import type { Segment } from '../resume/text.ts';
 
 interface Props {
-  text: string;
+  segments: Segment[];
 }
 
 // `**x**` is bold and never wraps inside.
@@ -12,14 +12,14 @@ const MIN_BREAKABLE_LENGTH = 18;
 
 /** Splits text into runs; `breakAfter` marks a slash where a line may wrap. */
 function runs(text: string): { text: string; breakAfter: boolean }[] {
-  return glueSymbols(text).split(/(\S*\/\S*)/).flatMap((part) => {
+  return text.split(/(\S*\/\S*)/).flatMap((part) => {
     if (!part.includes('/') || part.length < MIN_BREAKABLE_LENGTH) return [{ text: part, breakAfter: false }];
     const pieces = part.split('/');
     return pieces.map((p, i) => ({ text: i < pieces.length - 1 ? `${p}/` : p, breakAfter: i < pieces.length - 1 }));
   });
 }
 
-const segments = parseEmphasis(Astro.props.text);
+const { segments } = Astro.props;
 ---
 
 {

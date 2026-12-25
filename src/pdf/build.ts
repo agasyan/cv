@@ -5,19 +5,12 @@
 import path from 'node:path';
 import pdfmake from 'pdfmake';
 import type { Content, ContentText, TDocumentDefinitions } from 'pdfmake/interfaces';
-import { companyRange, formatRange, glueSymbols, parseEmphasis, profileUrl, splitLead } from '../lib/format';
-import {
-  compactBullets,
-  PDF_MAX_PAGES,
-  type Experience,
-  type PdfVariant,
-  type Project,
-  type ResumeVersion,
-  type Role,
-} from '../lib/resume';
+import type { ResumeVersion } from '../resume/load.ts';
+import type { Segment } from '../resume/text.ts';
+import { PDF_MAX_PAGES, type PdfVariant } from '../resume/variants.ts';
+import { createView, type ResumeView } from '../resume/view.ts';
 
-// Resolved from the project root (injected at build time): Astro bundles this file, so import.meta.url is not stable.
-const FONT_DIR = path.resolve(__PROJECT_ROOT__, 'src/pdf/fonts');
+const FONT_DIR = path.resolve('src/pdf/fonts');
 const fontFamily = (normal: string, bold = normal, italics = normal) => {
   const file = (weight: string) => path.join(FONT_DIR, `SchibstedGrotesk-${weight}.ttf`);
   return { normal: file(normal), bold: file(bold), italics: file(italics), bolditalics: file(bold) };
@@ -75,14 +68,14 @@ const inlineList = (items: string[]): Inline[] =>
 
 // Words with a hyphen or slash never break inside: text extraction would join "per-variant" into "pervariant".
 const plain = (text: string): Inline[] =>
-  glueSymbols(text)
+  text
     .split(/(\S+[-/]\S+)/)
     .filter(Boolean)
     .map((part) => (/\S[-/]\S/.test(part) ? { text: part, noWrap: true } : part));
 
 // Metrics are bold and never wrap inside ("100+ RPS" stays on one line).
-const rich = (text: string): Inline[] =>
-  parseEmphasis(text).flatMap((s) => (s.strong ? [{ text: s.text, bold: true, color: ACCENT, noWrap: true }] : plain(s.text)));
+const rich = (segments: Segment[]): Inline[] =>
+  segments.flatMap((s) => (s.strong ? [{ text: s.text, bold: true, color: ACCENT, noWrap: true }] : plain(s.text)));
 
 const stackLine = ({ small, gap }: Layout, items: string[]): Content => ({
   text: ['Stack: ', ...inlineList(items)],
@@ -136,7 +129,7 @@ const entryLine = (layout: Layout, name: string, detail: string | undefined, dat
 };
 
 /** The heading lines and the first bullet never split across pages. */
-function entry(layout: Layout, heading: Content[], bullets: string[], marginTop: number): Content[] {
+function entry(layout: Layout, heading: Content[], bullets: Segment[][], marginTop: number): Content[] {
   const [first, ...rest] = bullets;
   return [
     {
@@ -162,41 +155,36 @@ function section({ size, gap }: Layout, title: string, blocks: Content[]): Conte
   return [{ stack: [...heading, first], unbreakable: true }, ...rest];
 }
 
-const roleTitle = (role: Role): Inline[] => [
-  { text: role.title, font: 'SemiBold' },
-  ...(role.team ? plain(`, ${role.team}`) : []),
+type Company = ResumeView['experience'][number];
+type Project = ResumeView['projects'][number];
+
+const roleTitle = ({ title, team }: Company['roles'][number]): Inline[] => [
+  { text: title, font: 'SemiBold' },
+  ...(team ? plain(`, ${team}`) : []),
 ];
 
-function experienceBlocks(layout: Layout, exp: Experience, index: number): Content[] {
-  const { compact, gap } = layout;
-  const place = [exp.descriptor, exp.location].filter(Boolean).join(' · ');
+function companyBlocks(layout: Layout, exp: Company, index: number): Content[] {
+  const { gap } = layout;
   const company: Content[] = [
-    entryLine(layout, exp.company, place, companyRange(exp)),
-    ...(exp.stack && !compact ? [stackLine(layout, exp.stack)] : []),
+    entryLine(layout, exp.company, exp.place, exp.dates),
+    ...(exp.stack ? [stackLine(layout, exp.stack)] : []),
   ];
-
   return exp.roles.flatMap((role, r) => {
-    const title: Content =
-      exp.roles.length > 1
-        ? dated(layout, roleTitle(role), formatRange(role.start, role.end))
-        : { text: roleTitle(role) };
-    const bullets = compact ? compactBullets(role.bullets, role.compact, `${exp.company}, ${role.title}`) : role.bullets;
+    const title: Content = exp.hasSeveralRoles ? dated(layout, roleTitle(role), role.dates) : { text: roleTitle(role) };
     const heading = [...(r === 0 ? company : []), { stack: [title], margin: [0, gap(r === 0 ? 1.5 : 5), 0, 0] } as Content];
-    return entry(layout, heading, bullets, r === 0 && index > 0 ? gap(7) : 0);
+    return entry(layout, heading, role.bullets, r === 0 && index > 0 ? gap(7) : 0);
   });
 }
 
 function projectBlocks(layout: Layout, p: Project, index: number): Content[] {
-  const { compact, gap } = layout;
-  const bullets = compact ? compactBullets(p.bullets, p.compact, p.name) : p.bullets;
+  const { gap } = layout;
   const heading: Content[] = [
     // ATS parsers and paper drop link targets, so the address is printed too.
-    entryLine(layout, p.name, p.url, formatRange(p.start, p.end), p.url && profileUrl(p.url)),
-    ...(compact ? [] : [{ text: plain(p.tagline), color: MUTED, margin: [0, gap(1), 0, 0] } as Content]),
+    entryLine(layout, p.name, p.url, p.dates, p.href),
+    ...(p.tagline ? [{ text: plain(p.tagline), color: MUTED, margin: [0, gap(1), 0, 0] } as Content] : []),
   ];
-  // A project with no compact bullets prints as its heading only, without a bare stack line.
-  const stack: Content[] = compact && bullets.length === 0 ? [] : [{ stack: [stackLine(layout, p.stack)], margin: [10, 0, 0, 0] }];
-  return [...entry(layout, heading, bullets, index > 0 ? gap(7) : 0), ...stack];
+  const stack: Content[] = p.stack ? [{ stack: [stackLine(layout, p.stack)], margin: [10, 0, 0, 0] }] : [];
+  return [...entry(layout, heading, p.bullets, index > 0 ? gap(7) : 0), ...stack];
 }
 
 function referenceTitle(publications: number, certifications: number): string {
@@ -206,32 +194,29 @@ function referenceTitle(publications: number, certifications: number): string {
 }
 
 function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): TDocumentDefinitions {
-  const { profile, experience, projects, education, publications, certifications, skills } = v.data;
   const { compact, size, small, gap } = layout;
-  const [lead, restOfSummary] = splitLead(compact ? (v.data.summaryCompact ?? v.data.summary) : v.data.summary);
-  const skillGroups = compact ? skills.filter((s) => s.compact !== false) : skills;
+  const view = createView(v.data, compact ? 'compact' : 'full');
+  const { publications, certifications } = view;
   const marginY = compact ? 36 : 40;
 
   const contact: Inline[] = [
     ...(phone ? [phone] : []),
-    { text: profile.email, link: `mailto:${profile.email}` },
-    { text: profile.linkedin, link: profileUrl(profile.linkedin) },
-    ...(profile.github ? [{ text: profile.github, link: profileUrl(profile.github) }] : []),
-    profile.location,
+    ...view.links.map(({ label, href }) => ({ text: label, link: href })),
+    view.location,
   ].flatMap((part, i) => (i === 0 ? [part] : [SEP, part]));
 
   const content: Content[] = [
-    { text: profile.name, font: 'ExtraBold', fontSize: 2.5 * size, characterSpacing: -0.4 },
-    { text: profile.headline, font: 'SemiBold', fontSize: size + 1.6, color: ACCENT, margin: [0, 2, 0, 4] },
+    { text: view.name, font: 'ExtraBold', fontSize: 2.5 * size, characterSpacing: -0.4 },
+    { text: view.headline, font: 'SemiBold', fontSize: size + 1.6, color: ACCENT, margin: [0, 2, 0, 4] },
     { text: contact, fontSize: small, color: MUTED },
 
-    ...section(layout, 'Summary', [{ text: [{ text: `${lead} `, font: 'SemiBold' }, ...rich(restOfSummary)] }]),
-    ...section(layout, 'Experience', experience.flatMap((exp, i) => experienceBlocks(layout, exp, i))),
-    ...section(layout, 'Projects', projects.flatMap((p, i) => projectBlocks(layout, p, i))),
+    ...section(layout, 'Summary', [{ text: [{ text: `${view.summary.lead} `, font: 'SemiBold' }, ...rich(view.summary.rest)] }]),
+    ...section(layout, 'Experience', view.experience.flatMap((exp, i) => companyBlocks(layout, exp, i))),
+    ...section(layout, 'Projects', view.projects.flatMap((p, i) => projectBlocks(layout, p, i))),
     ...section(
       layout,
       'Skills',
-      skillGroups.map((s) => ({
+      view.skills.map((s) => ({
         text: [{ text: `${s.group}: `, bold: true }, ...inlineList(s.items)],
         margin: [0, 0, 0, gap(2.5)],
       })),
@@ -239,23 +224,21 @@ function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): T
     ...section(
       layout,
       'Education',
-      education.map((e) => ({
+      view.education.map((e) => ({
         stack: [
           dated(
             layout,
             [{ text: e.degree, bold: true }, `, ${e.school}${e.gpa ? `, GPA ${e.gpa}` : ''}`],
-            `${e.start} – ${e.end}`,
+            e.dates,
           ),
         ],
         margin: [0, 0, 0, gap(2.5)],
       })),
     ),
-    ...(compact
-      ? []
-      : section(layout, referenceTitle(publications.length, certifications.length), [
-          ...publications.map((p) => bullet(layout, [...plain(`“${p.title},” `), { text: p.venue, italics: true }])),
-          ...certifications.map((c) => bullet(layout, plain(c))),
-        ])),
+    ...section(layout, referenceTitle(publications.length, certifications.length), [
+      ...publications.map((p) => bullet(layout, [...plain(`“${p.title},” `), { text: p.venue, italics: true }])),
+      ...certifications.map((c) => bullet(layout, plain(c))),
+    ]),
   ];
 
   return {
@@ -264,10 +247,10 @@ function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): T
     language: 'en',
     background: { canvas: [{ type: 'rect', x: 0, y: 0, w: PAGE_WIDTH, h: 10, color: ACCENT }] },
     info: {
-      title: `${profile.name} | Resume`,
-      author: profile.name,
-      subject: profile.headline,
-      keywords: skills.flatMap((s) => s.items).join(', '),
+      title: `${view.name} | Resume`,
+      author: view.name,
+      subject: view.headline,
+      keywords: v.data.skills.flatMap((s) => s.items).join(', '),
       creator: `Resume v${v.version} (${v.label})`,
     },
     defaultStyle: { font: 'Body', fontSize: size, lineHeight: compact ? 1.1 : 1.13, color: INK },

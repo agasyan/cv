@@ -1,8 +1,9 @@
 ---
 import Rich from './Rich.astro';
+import type { Segment } from '../resume/text.ts';
 
 interface Props {
-  bullets: string[];
+  bullets: Segment[][];
 }
 
 const { bullets } = Astro.props;
@@ -12,7 +13,7 @@ const { bullets } = Astro.props;
   {
     bullets.map((b) => (
       <li class="relative ps-[1.15rem] text-pretty before:absolute before:top-[0.68em] before:left-0.5 before:size-[5px] before:rounded-full before:bg-primary">
-        <Rich text={b} />
+        <Rich segments={b} />
       </li>
     ))
   }

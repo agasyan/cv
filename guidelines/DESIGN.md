@@ -51,7 +51,7 @@ Order: masthead (photo, name, headline, contacts, PDF buttons, key numbers, them
 | 640–1023px | Glance rows become three columns with dates on the right. Skills get two columns. |
 | ≥ 1024px | 15rem label column, 3rem gap, content. The company label stays in view beside its bullets. |
 
-- **Key numbers** come from `highlights` in the YAML. Every figure must also be in a bullet.
+- **Key numbers** come from `highlights` in the YAML. Every figure must also be in a bullet or the summary.
 - **At a glance** is built from the YAML: one row per role, then one per degree. A role links to its section, which gets a tint behind its title.
 - **Download PDF** is the only filled button; **1-page PDF** is outlined. daisyUI is built with `include: button, alert` only.
 - **Motion:** none, except smooth scroll without reduced motion.

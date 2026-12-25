@@ -2,10 +2,14 @@
 import { getImage } from 'astro:assets';
 import profilePhoto from '../assets/profile.jpg';
 import Base from '../layouts/Base.astro';
-import ResumeView from './ResumeView.astro';
+import Experience from './Experience.astro';
+import Glance from './Glance.astro';
+import Masthead from './Masthead.astro';
+import Projects from './Projects.astro';
+import Reference from './Reference.astro';
+import Section from './Section.astro';
 import SiteFooter from './SiteFooter.astro';
-import SiteHeader, { type Downloads } from './SiteHeader.astro';
-import type { ResumeVersion } from '../lib/resume';
+import type { Downloads, ResumeVersion } from '../lib/resume';
 
 interface Props {
   current: ResumeVersion;
@@ -15,10 +19,11 @@ interface Props {
 }
 
 const { current, downloads, preview = false } = Astro.props;
-const { name, headline } = current.data.profile;
+const { profile, summary, experience, projects, education, publications, certifications, skills } = current.data;
+const { name, headline } = profile;
 const ogImage = await getImage({ src: profilePhoto, width: 512, format: 'jpg' });
 // Search results cut descriptions near 160 characters: use the compact summary's first sentence.
-const description = (current.data.summaryCompact ?? current.data.summary).split(/(?<=\.)\s/)[0];
+const description = (current.data.summaryCompact ?? summary).split(/(?<=\.)\s/)[0];
 ---
 
 <Base
@@ -29,22 +34,23 @@ const description = (current.data.summaryCompact ?? current.data.summary).split(
   image={ogImage.src}
   imageAlt={`Photo of ${name}`}
 >
-  <SiteHeader current={current} downloads={downloads} />
-
   {
     preview && (
-      <div class="mx-auto max-w-5xl px-3 pt-4 sm:px-4 sm:pt-6 print:hidden">
-        <div role="status" class="alert alert-soft alert-warning text-[0.9375rem]">
-          Local preview of v{current.version} · {current.label}.
-          {current.isPublished ? ' This is the published version.' : ' Not published: set PUBLISHED_VERSION in src/config.ts to ship it.'}
-        </div>
+      <div role="status" class="alert alert-soft alert-warning mb-5 text-[0.9375rem] print:hidden">
+        Local preview of v{current.version} · {current.label}.
+        {current.isPublished ? ' This is the published version.' : ' Not published: set PUBLISHED_VERSION in src/config.ts to ship it.'}
       </div>
     )
   }
-
-  <main class="sm:px-4 sm:pt-8 print:p-0">
-    <ResumeView current={current} />
+  <Masthead {current} {downloads} />
+  <main id="main">
+    <Glance {experience} {education} />
+    <Section id="summary" title="Summary">
+      <p class="max-w-[40rem] text-lg leading-[1.6] text-pretty">{summary}</p>
+    </Section>
+    <Experience {experience} />
+    <Projects {projects} />
+    <Reference {skills} {education} {publications} {certifications} />
   </main>
-
-  <SiteFooter current={current} downloads={downloads} />
+  <SiteFooter {current} {downloads} />
 </Base>

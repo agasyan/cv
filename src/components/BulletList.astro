@@ -3,16 +3,15 @@ import Rich from './Rich.astro';
 
 interface Props {
   bullets: string[];
-  class?: string;
 }
 
-const { bullets, class: className } = Astro.props;
+const { bullets } = Astro.props;
 ---
 
-<ul class={`${className} max-w-[68ch] space-y-2 wrap-break-word`}>
+<ul class="mt-3 max-w-[38rem] space-y-2 wrap-anywhere">
   {
     bullets.map((b) => (
-      <li class="relative ps-5 text-pretty before:absolute before:top-[0.72em] before:left-1 before:size-[5px] before:rounded-full before:bg-muted">
+      <li class="relative ps-[1.15rem] text-pretty before:absolute before:top-[0.68em] before:left-0.5 before:size-[5px] before:rounded-full before:bg-primary">
         <Rich text={b} />
       </li>
     ))

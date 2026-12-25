@@ -9,11 +9,11 @@ const monthOrPresent = z.union([month, z.literal('present')]);
 const role = z.object({
   title: z.string(),
   team: z.string().optional(),
-  /** Small web-only tag next to the title, e.g. "Promoted". Not printed in the PDF. */
+  /** Not rendered; kept because older versions use it. */
   badge: z.string().optional(),
   start: month,
   end: monthOrPresent,
-  /** `**text**` renders as emphasis on the web and bold in the PDF. */
+  /** `**text**` renders bold on the web and in the PDFs. */
   bullets: z.array(z.string()).min(1),
   /** Bullets (1-based) the 1-page PDF keeps. Default: the first one. `[]` keeps none. */
   compact: z.array(z.number().int().positive()).optional(),
@@ -37,7 +37,7 @@ const resumes = defineCollection({
     summary: z.string(),
     /** Shorter summary for the 1-page PDF. Falls back to `summary`. */
     summaryCompact: z.string().optional(),
-    /** Headline numbers for the web hero. Only reuse figures already stated in the bullets. */
+    /** Not rendered; kept because older versions use it. */
     highlights: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     experience: z
       .array(

@@ -47,6 +47,9 @@ export async function getVersions(): Promise<ResumeVersion[]> {
   }));
 }
 
+/** Preview pages and PDFs of every version: in `npm run dev`, and in the throwaway build that `npm run verify` checks. */
+export const WITH_PREVIEWS = import.meta.env.DEV || process.env.RESUME_PREVIEWS === '1';
+
 export async function getPublished(): Promise<ResumeVersion> {
   return (await getVersions()).find((v) => v.isPublished)!;
 }

@@ -1,12 +1,12 @@
 ---
-// Local preview of any version: `npm run dev`, then /v/2026-09/. Never built for production;
+// Local preview of any version: `npm run dev`, then /v/2026-09/. Never in dist/;
 // the published version is chosen in src/config.ts.
 import type { GetStaticPaths } from 'astro';
 import ResumePage from '../../components/ResumePage.astro';
-import { getVersions, type ResumeVersion } from '../../lib/resume';
+import { getVersions, WITH_PREVIEWS, type ResumeVersion } from '../../lib/resume';
 
 export const getStaticPaths = (async () => {
-  if (!import.meta.env.DEV) return [];
+  if (!WITH_PREVIEWS) return [];
   const versions = await getVersions();
   return versions.map((current) => ({ params: { version: current.id }, props: { current } }));
 }) satisfies GetStaticPaths;

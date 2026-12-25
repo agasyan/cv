@@ -5,7 +5,7 @@ Resume as code: `src/data/resumes/YYYY-MM.yaml` builds one web page and two PDFs
 ## Commands
 
 - `npm run verify`: every check, about 15 seconds. It prints only problems. Run it before each commit; it must pass before a merge.
-- `npm test`: the resume data rules, in under a second.
+- `npm test`: the resume data and color rules, in under a second.
 - `npm run look`: pictures of the page and PDFs in `.look/`. Open them after any design change.
 - `npm run look -- --compare main`: which pictures changed, for every version. A refactor must report none.
 - `npm run dev`: site at `localhost:4321`, any version at `/v/<YYYY-MM>/`.
@@ -19,16 +19,19 @@ Cloud sessions run `npm ci` on start (`.claude/settings.json`).
 | Resume text | `src/data/resumes/<latest>.yaml` |
 | A YAML field or content rule | `src/resume/schema.ts` |
 | What is shown, and what the 1-page PDF leaves out | `src/resume/view.ts`: the page and both PDFs only draw this |
-| Page order | `src/components/ResumePage.astro` |
-| Top band: photo, name, buttons, key numbers | `src/components/Masthead.astro` |
-| Jobs table at the top | `src/components/Glance.astro` |
-| Other page sections | `Experience`, `Projects`, `Skills`, `Reference` (education, publications, certifications) in `src/components/`, on the shared `Section` and `Entry` grid |
-| Web colors, print styles | `src/styles/global.css`; `verify` names the copies to update |
-| PDF layout and type sizes | `src/pdf/build.ts`: one layout for both PDFs |
+| Any color (page, PDFs, icon) | `src/design/tokens.ts` |
+| Page order | `src/web/ResumePage.astro` |
+| Top band: photo, name, buttons, key numbers | `src/web/Masthead.astro` |
+| Jobs table at the top | `src/web/Glance.astro` |
+| Other page sections | `Experience`, `Projects`, `Skills`, `Reference` (education, publications, certifications) in `src/web/`, on the shared `Section` and `Entry` grid |
+| Buttons, grid, print styles | `src/web/styles.css` |
+| PDF sections and order | `src/pdf/document.ts` |
+| PDF bullets, headings, spacing | `src/pdf/blocks.ts` |
+| PDF type sizes, fonts, fitting to the page limit | `src/pdf/render.ts` |
 | Dates, links, `**metric**` markup | `src/resume/text.ts` |
 | Live version | `src/config.ts` |
 | Page limits, PDF file names | `src/resume/variants.ts` |
-| Checks | `scripts/verify.js`, `check-page.js`, `check-colors.js` |
+| Checks | `tests/`, `scripts/verify.js`, `scripts/check-page.js` |
 
 ## Rules
 

@@ -7,7 +7,7 @@ My resume as code. One YAML file per version builds a web page and two PDFs: a f
 - The phone number stays in a local `.env`. It never reaches the site, the public PDFs or this repo.
 - The site has light and dark themes, works from phone to desktop, and meets WCAG AA contrast.
 
-Built with [Astro](https://astro.build) 7, [Tailwind CSS](https://tailwindcss.com) 4, [daisyUI](https://daisyui.com) 5 and [pdfmake](https://pdfmake.github.io/docs/).
+Built with [Astro](https://astro.build) 7, [Tailwind CSS](https://tailwindcss.com) 4 and [pdfmake](https://pdfmake.github.io/docs/).
 
 ## Run it locally
 
@@ -40,7 +40,7 @@ npm run preview   # serve dist/ at http://localhost:4321
 | `npm run build` | Build `dist/`: the site, `/resume.pdf` (full, ≤ 2 pages) and `/resume-compact.pdf` (1 page) |
 | `npm run preview` | Serve the built `dist/` |
 | `npm run check` | Type-check the Astro and TypeScript code |
-| `npm test` | Test the resume data rules, in under a second |
+| `npm test` | Test the resume data and color rules, in under a second |
 | `npm run verify` | Every check: tests, types, build, page budgets and PDF text of every version, links, colors, page layout (where Playwright is installed), and a phone-number scan of `dist/` and the repo |
 | `npm run look` | Pictures of the page and PDFs in `.look/`; `npm run look -- --compare main` lists what looks different. Needs Playwright and `pdftoppm`; cloud sessions have both |
 | `npm run deploy` | On `main` only: run `verify`, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
@@ -142,5 +142,5 @@ The footer's "Updated" date is the last commit's date, not counting `deploy.json
 ## License
 
 - **Code:** MIT, see [`LICENSE`](LICENSE). Fork it for your own resume.
-- **Resume content and photo** (`src/data/resumes/`, `src/assets/profile.jpg`): mine, all rights reserved. Replace them with your own.
-- **Third-party parts** (fonts, Tailwind CSS, daisyUI) keep their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+- **Resume content and photo** (`src/data/resumes/`, `src/web/assets/profile.jpg`): mine, all rights reserved. Replace them with your own.
+- **Third-party parts** (fonts, Tailwind CSS) keep their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).

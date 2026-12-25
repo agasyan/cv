@@ -13,14 +13,13 @@
     "preview": "astro preview",
     "check": "astro check",
     "deploy": "node scripts/deploy.js",
-    "verify": "node scripts/verify.js",
-    "look": "node scripts/look.js",
+    "verify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify.js",
+    "look": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/look.js",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'tests/*.test.ts'"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.4",
-    "daisyui": "^5.7.44",
     "pdfmake": "^0.3.11",
     "tailwindcss": "^4.3.3",
     "yaml": "^2.9.1"

@@ -24,6 +24,10 @@ export async function checkPage(browser, url, label) {
       const height = width < 640 ? 844 : 900;
       const page = await browser.newPage({ viewport: { width, height } });
       page.on('pageerror', (error) => problems.push(`${label} at ${width}px: script error: ${error.message}`));
+      page.on('requestfailed', (request) => problems.push(`${label} at ${width}px: ${request.url()} did not load.`));
+      page.on('response', (response) => {
+        if (!response.ok()) problems.push(`${label} at ${width}px: ${response.url()} answered ${response.status()}.`);
+      });
       await page.goto(url, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       const { overflow, small, secondRow, lastRow, hasGlance } = await page.evaluate(measure);

@@ -8,31 +8,31 @@ A recruiter who only skims should leave with four things: who this is, what they
 
 ## Tokens
 
-Set as daisyUI themes in `src/styles/global.css`. No raw hex in components, no Tailwind palette colors, and no muted text by opacity.
+Every color is in `src/design/tokens.ts`, for the page, the PDFs, the icon and `theme-color`. Classes use the names below (`bg-page`, `text-muted`). `npm test` checks contrast and that no other file holds a hex color. No muted text by opacity.
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| `base-100` | `#ffffff` | `#12141f` | Page |
-| `base-content` | `#14172a` | `#e3e5ee` | Text, 2px section rules |
+| `page` | `#ffffff` | `#12141f` | Page |
+| `ink` | `#14172a` | `#e3e5ee` | Text, 2px section rules |
 | `muted` | `#555a70` (6.8:1) | `#a2a7bc` (7.7:1) | Dates, teams, stack |
-| `base-300` | `#d6d9e4` | `#30354a` | 1px rules between entries |
-| `primary` | `#2b3a8f` (10:1) | `#b3bdff` (10.2:1) | Section headings, employers in the table, bold metrics, bullets, focus ring |
-| `base-200` | `#eef0f9` | `#1e2233` | Table row hover, linked role |
+| `line` | `#d6d9e4` | `#30354a` | 1px rules between entries |
+| `accent` | `#2b3a8f` (10:1) | `#b3bdff` (10.2:1) | Section headings, employers in the table, bold metrics, bullets, focus ring |
+| `tint` | `#eef0f9` | `#1e2233` | Table row hover, linked role |
 
-The masthead (`.band`) redefines the same tokens, the same in light and dark: `#1f2a6b` band, white text, `#cdd3f3` muted (8.9:1), and `highlight` `#ffd27a` (9.2:1) for the key numbers only.
+The masthead (`.masthead`) redefines the same tokens, the same in light and dark: `#1f2a6b` band, white text, `#cdd3f3` muted (8.9:1), and `highlight` `#ffd27a` (9.2:1) for the key numbers only.
 
-The photo is round; buttons have a 4px radius. No shadows, gradients, cards or badges. When the page colors change, update `theme-color` in `src/layouts/Base.astro` and `public/favicon.svg`.
+The photo is round; buttons have a 4px radius. No shadows, gradients, cards or badges.
 
 ## Typography
 
-One family, **Schibsted Grotesk**. `src/assets/fonts/` holds the variable web font (400 to 900, Latin plus arrows). The Fontsource package lacks `→`, which the resume uses.
+One family, **Schibsted Grotesk**. `src/web/assets/fonts/` holds the variable web font (400 to 900, Latin plus arrows). The Fontsource package lacks `→`, which the resume uses.
 
 | Role | Size / weight |
 |---|---|
 | Name | `clamp(2.5rem, 8vw, 5.25rem)` / 800, line 0.98 |
 | Key numbers | 1.75rem, 2.25rem from 1024px / 800 |
 | Headline | 1.25rem, 1.5rem from 1024px / 600 |
-| Section heading | 1.25rem / 700, primary |
+| Section heading | 1.25rem / 700, accent |
 | Company, project | 1.5rem / 700 |
 | Job title | 1.125rem / 700 |
 | Summary | First sentence 1.5rem / 700, the rest as body, max 40rem |
@@ -53,7 +53,7 @@ Order: masthead (photo, name, headline, contacts, PDF buttons, key numbers, them
 
 - **Key numbers** come from `highlights` in the YAML. Every figure must also be in a bullet or the summary.
 - **At a glance** is built from the YAML: one row per role, then one per degree. A role links to its section, which gets a tint behind its title.
-- **Download PDF** is the only filled button; **1-page PDF** is outlined. daisyUI is built with `include: button, alert` only.
+- **Download PDF** is the only filled button; **1-page PDF** is outlined. Both are `.btn` in `src/web/styles.css`.
 - **Motion:** none, except smooth scroll without reduced motion.
 - **Versions are decided in code, never on the page:** `src/config.ts` sets the live one.
 - **Local-only phone PDFs** show as a plain line under the buttons in `npm run dev`, never in a production build.
@@ -61,11 +61,11 @@ Order: masthead (photo, name, headline, contacts, PDF buttons, key numbers, them
 
 ## PDF
 
-Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages max) and **compact** (`/resume-compact.pdf`, exactly 1 page). Layout is in `src/pdf/build.ts`; static Schibsted Grotesk weights are in `src/pdf/fonts/`.
+Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages max) and **compact** (`/resume-compact.pdf`, exactly 1 page). The layout is in `src/pdf/document.ts` and `blocks.ts`, the type sizes in `render.ts`; static Schibsted Grotesk weights are in `src/pdf/fonts/`.
 
 - A4, one column, real selectable text, ATS-safe: no tables, text boxes, images or icons. Contact details sit in the body, not a header.
 - **Type size adapts.** The build tries 10.4pt first and steps down until the PDF fits its budget (smallest: 9.4pt full, 9.2pt compact). It fails only if the smallest does not fit.
-- Same look as the web, but formal: white paper with a thin indigo bar on top, a dark rule above each section, headings, metrics and bullets in primary, dates on the right. The first sentence of the summary is semibold. No key-numbers line: the figures already stand out in the bullets.
+- Same look as the web, but formal: white paper with a thin indigo bar on top, a dark rule above each section, headings, metrics and bullets in accent, dates on the right. The first sentence of the summary is semibold. No key-numbers line: the figures already stand out in the bullets.
 - Words with a hyphen or slash never break across lines, because text extraction would join them ("per-variant" becomes "pervariant").
 - Bullets never split across pages, and a heading never sits alone at a page bottom.
 

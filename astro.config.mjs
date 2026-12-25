@@ -1,9 +1,9 @@
 // @ts-check
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   // Set SITE_URL in the shell that runs `npm run deploy` once a custom domain is attached.

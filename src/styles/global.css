@@ -105,6 +105,11 @@
   box-shadow: -0.35rem 0 0 var(--color-base-200), 0.35rem 0 0 var(--color-base-200);
 }
 
+/* Below 64rem the company name is above the first role: leave room so a link shows both. */
+@media (width < 64rem) {
+  .role:first-child { scroll-margin-top: 10.5rem; }
+}
+
 .skip-link {
   position: fixed;
   left: -9999px;
@@ -128,7 +133,11 @@
     -webkit-print-color-adjust: exact;
   }
   html { font-size: 75%; }
-  li { break-inside: avoid; }
+  /* WebKit cuts lines in half inside a grid that spans pages. */
+  .label-grid { display: block; }
+  /* WebKit ignores break-after: avoid, so whole blocks stay together where they fit. */
+  #experience { break-before: page; }
+  section:not(#experience), article, li, dl > div { break-inside: avoid; }
   h2, h3, h4 { break-after: avoid; }
   @page { size: A4; margin: 14mm; }
 }

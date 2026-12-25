@@ -1,5 +1,5 @@
 /* Tokens and rules come from guidelines/DESIGN.md. Change them there first. */
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 
 @plugin "daisyui" {
   themes: false;

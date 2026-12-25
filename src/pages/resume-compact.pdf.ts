@@ -1,4 +1,3 @@
-// The published version's 1-page PDF (see src/config.ts): /resume-compact.pdf
 import type { APIRoute } from 'astro';
 import { getPublished } from '../lib/resume';
 import { renderResumePdf } from '../pdf/build';

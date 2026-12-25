@@ -10,7 +10,6 @@ The design direction for the resume site and its PDF. Read it before any UI or P
 |---|---|
 | Owner's HTML design guideline | Ivory, oat and pine-teal palette, serif headings, daisyUI-first components, OS-aware dark toggle, skip link, light theme when printing |
 | Owner's writing guideline | No em dashes, verb-first lines, same word per concept, no hedging |
-| Anti-slop counterparts in [`antislop/`](antislop/README.md): [`antislop-ui.md`](antislop/antislop-ui.md), [`antislop-layoutmobile.md`](antislop/antislop-layoutmobile.md), [`antislop-human.md`](antislop/antislop-human.md) | The filter: dials, dose caps, contrast and tap-target minimums, banned default patterns |
 
 When these disagree, the owner's own guidelines win, and the conflict gets written down here.
 
@@ -31,7 +30,7 @@ When these disagree, the owner's own guidelines win, and the conflict gets writt
 
 ## Palette
 
-Two to three core colors plus one accent. Every text pairing below is computed with [`antislop/contrast-check.py`](antislop/contrast-check.py) (WCAG AA needs 4.5:1).
+Two to three core colors plus one accent. Every text pairing below meets WCAG AA (4.5:1).
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
@@ -57,7 +56,7 @@ Rules:
 | Name, section and company headings | **Source Serif 4** (600) | Serif headings come from the owner's guideline. Optical sizing keeps it crisp at 64px and at 12pt in the PDF. |
 | Body, UI, dates | **Source Sans 3** (400/600) | Designed as Source Serif's partner: matched x-height, open shapes, tabular figures for dates. Reads well in dense bullets. |
 
-Both are embedded in the PDF too (`src/pdf/fonts/`, OFL), so web and PDF are one type system. Inter, Geist and monospace were rejected as the default picks anti-slop flags. The web loads Source Serif 4 with its optical-size axis (about 70KB more than weight-only) on purpose.
+Both are embedded in the PDF too (`src/pdf/fonts/`, OFL), so web and PDF are one type system. Inter, Geist and monospace were rejected as overused defaults. The web loads Source Serif 4 with its optical-size axis (about 70KB more than weight-only) on purpose.
 
 daisyUI is built with `include: button, badge, timeline, alert` only. Add a component to that list before using it.
 
@@ -105,7 +104,7 @@ Section order follows the resume's story: header, summary, numbers band, experie
 
 **Local-only phone PDFs.** In `npm run dev`, a thin bar under the navbar offers the full and 1-page PDFs with `RESUME_PHONE` from `.env`. It never renders in a production build, and the phone never appears on the page.
 
-Doses (anti-slop caps):
+Doses:
 
 - **Elevation:** only the sheet has a shadow, and it is faint. It is the one raised surface because it stands for paper.
 - **Radius:** `12px` sheet and panels, `8px` buttons, `4px` badges. Round only the photo.
@@ -138,7 +137,7 @@ Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages ma
 
 ## Accessibility
 
-- WCAG AA contrast for every text pairing (see the palette table). Re-run the checker when a color changes.
+- WCAG AA contrast for every text pairing (see the palette table). Compute the ratios again when a color changes.
 - Tap targets are at least 44 × 44px at every width, with gaps between them.
 - Skip link first in `<body>`. Visible focus rings. Dark mode follows the OS until the visitor picks one, and the choice persists.
 - Long slash-joined terms (18+ characters) get a `<wbr>` after each slash so they wrap on phones instead of overflowing. Highlighted metrics never wrap inside.

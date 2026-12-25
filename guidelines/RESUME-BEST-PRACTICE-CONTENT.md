@@ -1,6 +1,6 @@
 # RESUME-BEST-PRACTICE-CONTENT.md
 
-How to write and edit the resume content in `src/data/resumes/*.yaml`. Read it before changing any text, then run the checklist at the bottom. Design lives in [`DESIGN.md`](DESIGN.md); the owner's voice in [`PERSONALIZED.md`](PERSONALIZED.md). The anti-slop counterpart for this file is [`antislop/antislop-copywriting.md`](antislop/antislop-copywriting.md).
+How to write and edit the resume content in `src/data/resumes/*.yaml`. Read it before changing any text, then run the checklist at the bottom. Design lives in [`DESIGN.md`](DESIGN.md); the owner's voice in [`PERSONALIZED.md`](PERSONALIZED.md).
 
 Research date: September 2026. Sources are linked inline and listed at the end.
 
@@ -83,9 +83,7 @@ Using AI tools is now normal (84% of developers use or plan to use them, [Stack 
 
 Claims that still need a real number or the owner's input are tracked in `guidelines/OPEN-ITEMS.local.md`, which is gitignored so the public repo does not list them. Create it locally if it is missing.
 
-## Anti-slop counterpart: what to check in resume text
-
-From [`antislop/antislop-copywriting.md`](antislop/antislop-copywriting.md), the tells that matter most here:
+## Tells of AI-written text
 
 | Tell | In a resume it looks like | Fix |
 |---|---|---|

@@ -11,7 +11,6 @@ export interface ResumeVersion {
   /** `YYYY-MM`, taken from the file name. */
   id: string;
   version: number;
-  /** e.g. "Sep 2026" */
   label: string;
   /** True for the version the site publishes (see src/config.ts). */
   isPublished: boolean;
@@ -48,7 +47,6 @@ export async function getVersions(): Promise<ResumeVersion[]> {
   }));
 }
 
-/** The version the site serves at / and /resume.pdf. */
 export async function getPublished(): Promise<ResumeVersion> {
   return (await getVersions()).find((v) => v.isPublished)!;
 }

@@ -64,6 +64,6 @@ export async function renderResumePdf(v: ResumeVersion, options: PdfOptions = {}
   }
   throw new Error(
     `Resume ${v.id} ${variant} PDF is ${pages} pages at the smallest size; the limit is ${maxPages}. ` +
-      (variant === 'compact' ? 'Trim `compact` picks or `summaryCompact`.' : 'Cut or shorten bullets.'),
+      (variant === 'compact' ? 'Keep fewer bullets on it or shorten `summaryCompact`.' : 'Cut or shorten bullets.'),
   );
 }

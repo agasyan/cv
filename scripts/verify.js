@@ -84,6 +84,8 @@ for (const file of [...built, ...tracked]) {
   if (TEXT_FILE.test(path.basename(file))) checkNoPhone(file, readFileSync(file, 'utf8'));
 }
 
+for (const file of tracked) expect(!file.startsWith('applications/'), `${file} is private: a tailored resume must not be in git.`);
+
 const browser = await openBrowser();
 if (browser) {
   const site = await serve('dist');

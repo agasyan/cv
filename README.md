@@ -43,6 +43,7 @@ npm run preview   # serve dist/ at http://localhost:4321
 | `npm test` | Test the resume data and color rules, in under a second |
 | `npm run verify` | Every check: tests, types, build, page budgets and PDF text of every version, links, colors, page layout (where Playwright is installed), and a phone-number scan of `dist/` and the repo |
 | `npm run look` | Pictures of the page and PDFs in `.look/`; `npm run look -- --compare main` lists what looks different. Needs Playwright and `pdftoppm`; cloud sessions have both |
+| `npm run tailor` | Private PDFs for one job (see [Tailor it to a job](#tailor-it-to-a-job)) |
 | `npm run deploy` | On `main` only: run `verify`, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
 
 ## Edit the resume
@@ -73,6 +74,20 @@ Writing rules:
 4. Publish by leaving `PUBLISHED_VERSION = 'latest'` in `src/config.ts`, or pin an older id such as `'2026-10'` to roll back.
 
 Preview routes exist only in `npm run dev` and in the throwaway build that `npm run verify` checks; production builds only the published version.
+
+## Tailor it to a job
+
+Give Claude Code a job posting, a link or a company name; the [`tailor-cv`](.claude/skills/tailor-cv/SKILL.md) skill does the steps below. By hand:
+
+```bash
+npm run tailor -- new 26dec-acme   # start from the live version, in applications/26dec-acme/
+npm run tailor -- 26dec-acme       # check it, build both PDFs, and compare them with the posting
+npm run tailor                     # list them all
+```
+
+Paste the posting into `posting.md` and edit `resume.yaml`: the order and choice of bullets, their wording, the headline, summaries and skills. Employers, titles and dates can't change, and a number, name or skill that isn't in the base version is an error. The report shows which keywords are in each PDF, which are missing from the resume, and every reworded line next to the original.
+
+`applications/` is gitignored, and `npm run verify` fails if a file from it gets into git. Set `CV_APPLICATIONS_DIR` to keep it elsewhere.
 
 ## PDFs
 

@@ -1,12 +1,31 @@
 # AGENTS.md
 
-Resume as code: `src/data/resumes/YYYY-MM.yaml` builds one web page and two PDFs with Astro and pdfmake. The README has the file map, the YAML fields and the deploy steps.
+Resume as code: `src/data/resumes/YYYY-MM.yaml` builds one web page and two PDFs with Astro and pdfmake. The README has the deploy steps.
 
 ## Commands
 
-- `npm run verify`: every check. Run it before each commit; it must pass before a merge.
-- `npm run dev`: site at `localhost:4321`, any version at `/v/<YYYY-MM>/`, its PDFs at `/resume/<YYYY-MM>.pdf` and `-compact.pdf`.
-- Cloud sessions run `npm ci` on start (`.claude/settings.json`).
+- `npm run verify`: every check, about 15 seconds. It prints only problems. Run it before each commit; it must pass before a merge.
+- `npm run look`: pictures of the page and PDFs in `.look/`. Open them after any design change.
+- `npm run look -- --compare main`: which pictures changed, for every version. A refactor must report none.
+- `npm run dev`: site at `localhost:4321`, any version at `/v/<YYYY-MM>/`.
+
+Cloud sessions run `npm ci` on start (`.claude/settings.json`).
+
+## What to edit
+
+| To change | Edit |
+|---|---|
+| Resume text | `src/data/resumes/<latest>.yaml` |
+| A YAML field or content rule | `src/content.config.ts`, then the page and the PDF |
+| Page order | `src/components/ResumePage.astro` |
+| Top band: photo, name, buttons, key numbers | `src/components/Masthead.astro` |
+| Jobs table at the top | `src/components/Glance.astro` |
+| Other page sections | `Experience`, `Projects`, `Skills`, `Reference` (education, publications, certifications) in `src/components/`, on the shared `Section` and `Entry` grid |
+| Web colors, print styles | `src/styles/global.css`; `verify` names the copies to update |
+| PDF layout and type sizes | `src/pdf/build.ts`: one layout for both PDFs |
+| Dates, links, `**metric**` markup (page and PDFs) | `src/lib/format.ts` |
+| Live version, 1-page picks, page limits | `src/config.ts`, `src/lib/resume.ts` |
+| Checks | `scripts/verify.js`, `check-page.js`, `check-colors.js` |
 
 ## Rules
 
@@ -19,6 +38,6 @@ Resume as code: `src/data/resumes/YYYY-MM.yaml` builds one web page and two PDFs
 
 ## Read first
 
-- Web or PDF design: `guidelines/DESIGN.md`. Check phone and desktop, light and dark.
+- Web or PDF design: `guidelines/DESIGN.md`.
 - Resume text: `guidelines/RESUME-BEST-PRACTICE-CONTENT.md`, then `guidelines/PERSONALIZED.md` for the owner's voice.
 - Keep comments to what the code cannot say, and add no new Markdown files.

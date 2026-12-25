@@ -41,6 +41,7 @@ npm run preview   # serve dist/ at http://localhost:4321
 | `npm run preview` | Serve the built `dist/` |
 | `npm run check` | Type-check the Astro and TypeScript code |
 | `npm run verify` | Every check: types, build, page budgets and PDF text of every version, links, colors, page layout (where Playwright is installed), and a phone-number scan of `dist/` and the repo |
+| `npm run look` | Pictures of the page and PDFs in `.look/`; `npm run look -- --compare main` lists what looks different. Needs Playwright and `pdftoppm`; cloud sessions have both |
 | `npm run deploy` | On `main` only: run `verify`, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
 
 ## Edit the resume
@@ -121,36 +122,7 @@ The footer's "Updated" date is the last commit's date, not counting `deploy.json
 
 ## Project structure
 
-```
-src/
-  config.ts                    PUBLISHED_VERSION: which version is live
-  content.config.ts            resume schema (Zod)
-  data/resumes/YYYY-MM.yaml    one file per version
-  lib/resume.ts                version loading, compact picks, PDF page budgets
-  lib/format.ts                dates, **bold** markup, links
-  lib/git.ts                   last commit date for the footer
-  assets/profile.jpg           photo (web only)
-  assets/fonts/                web font
-  components/ResumePage.astro  the page: Masthead, Glance, summary, Skills, Experience, Projects, Reference, SiteFooter
-  components/                  those parts, on the shared Section and Entry grid
-  layouts/Base.astro           <head>, theme boot script, skip link
-  pages/index.astro            the published resume
-  pages/resume.pdf.ts          full PDF
-  pages/resume-compact.pdf.ts  1-page PDF
-  pages/v/, pages/resume/      dev-only previews and phone PDFs
-  pages/404.astro              not-found page
-  pdf/build.ts                 PDF layout (pdfmake)
-  pdf/fonts/                   fonts embedded in the PDFs
-  styles/global.css            theme tokens (light and dark)
-AGENTS.md                      rules for AI coding agents
-guidelines/                    design, content and voice rules
-public/                        favicon, Cloudflare headers
-scripts/deploy.js              npm run deploy (main only)
-scripts/verify.js              npm run verify
-.claude/settings.json          installs dependencies when a Claude Code cloud session starts
-wrangler.toml                  Cloudflare Pages project
-deploy.json                    the last deploy; written and committed by npm run deploy
-```
+[`AGENTS.md`](AGENTS.md) lists which file to edit for each kind of change, for people and AI coding agents.
 
 ## Guidelines
 

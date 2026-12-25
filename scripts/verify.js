@@ -48,6 +48,14 @@ for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
 }
 for (const dir of ['dist/v', 'dist/resume']) expect(!existsSync(dir), `${dir} is dev-only but was built.`);
 
+// Every bullet on the page must be in the full PDF, word for word. Whitespace is ignored: lines wrap differently.
+const squash = (text) => text.replace(/\s/g, '');
+const decode = (text) => text.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+const bullets = [...html.matchAll(/<ul data-bullets[^>]*>(.*?)<\/ul>/gs)]
+  .flatMap(([, list]) => [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)])
+  .map(([, item]) => decode(item.replace(/<[^>]+>/g, '')).trim());
+expect(bullets.length > 0, 'dist/index.html has no resume bullets.');
+
 for (const [name, [min, max]] of Object.entries(PDF_PAGES)) {
   const file = `dist/${name}`;
   const { totalPages, text } = await extractText(new Uint8Array(readFileSync(file)), { mergePages: true });
@@ -55,6 +63,9 @@ for (const [name, [min, max]] of Object.entries(PDF_PAGES)) {
   checkNoPhone(file, text);
   for (const word of [...PDF_SECTIONS, email]) {
     expect(!word || text.includes(word), `${file}: "${word}" is missing from the selectable text.`);
+  }
+  if (name === 'resume.pdf') {
+    for (const b of bullets) expect(squash(text).includes(squash(b)), `${file}: this bullet is missing or broken: "${b}"`);
   }
 }
 

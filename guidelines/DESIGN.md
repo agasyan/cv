@@ -56,21 +56,20 @@ Order: masthead (photo, name, headline, contacts, PDF buttons, theme button), At
 
 ## PDF
 
-Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages max) and **compact** (`/resume-compact.pdf`, exactly 1 page). The build fails if either runs past its budget (`PDF_MAX_PAGES` in `src/lib/resume.ts`).
+Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages max) and **compact** (`/resume-compact.pdf`, exactly 1 page). Layout is in `src/pdf/build.ts`; static Schibsted Grotesk weights are in `src/pdf/fonts/`.
 
-- A4, single column, real selectable text, ATS-safe: no tables, text boxes or images.
-- Same fonts as the web (embedded). Name, section, company and project headings in Source Serif 4, sentence case.
-- One accent: the headline under the name in pine teal. Metrics are bold (and never split across lines), not highlighted.
-- Every bullet is unbreakable across pages, and a heading never sits alone at a page bottom.
+- A4, one column, real selectable text, ATS-safe: no tables, text boxes, images or icons. Contact details sit in the body, not a header.
+- **Type size adapts.** The build tries 10.4pt first and steps down until the PDF fits its budget (smallest: 9.4pt full, 9.2pt compact). It fails only if the smallest does not fit.
+- Same look as the web: a dark rule above each section, headings and bullets in primary, dates on the right.
+- Words with a hyphen or slash never break across lines, because text extraction would join them ("per-variant" becomes "pervariant").
+- Bullets never split across pages, and a heading never sits alone at a page bottom.
 
 | | Full | Compact |
 |---|---|---|
-| Body size / line height | 9.8pt / 1.1 | 9.2pt / 1.05 |
 | Summary | `summary` | `summaryCompact` |
 | Bullets | all | the `compact` picks per role and project (default: the first) |
 | Company stack lines, project tagline, publications, certifications | shown | left out |
 | Skills | all groups | groups without `compact: false` |
-| Education | one line per degree | one combined line |
 
 ## Accessibility
 

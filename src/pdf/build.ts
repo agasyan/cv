@@ -5,7 +5,7 @@
 import path from 'node:path';
 import pdfmake from 'pdfmake';
 import type { Content, ContentText, TDocumentDefinitions } from 'pdfmake/interfaces';
-import { companyRange, formatRange, glueSymbols, NBSP, parseEmphasis, profileUrl } from '../lib/format';
+import { companyRange, formatRange, glueSymbols, parseEmphasis, profileUrl } from '../lib/format';
 import {
   compactBullets,
   PDF_MAX_PAGES,
@@ -18,44 +18,46 @@ import {
 
 // Resolved from the project root (injected at build time): Astro bundles this file, so import.meta.url is not stable.
 const FONT_DIR = path.resolve(__PROJECT_ROOT__, 'src/pdf/fonts');
-const font = (file: string) => path.join(FONT_DIR, file);
+const fontFamily = (normal: string, bold = normal, italics = normal) => {
+  const file = (weight: string) => path.join(FONT_DIR, `SchibstedGrotesk-${weight}.ttf`);
+  return { normal: file(normal), bold: file(bold), italics: file(italics), bolditalics: file(bold) };
+};
 
 pdfmake.setFonts({
-  Sans: {
-    normal: font('SourceSans3-400-normal.ttf'),
-    bold: font('SourceSans3-700-normal.ttf'),
-    italics: font('SourceSans3-400-italic.ttf'),
-    bolditalics: font('SourceSans3-700-normal.ttf'),
-  },
-  SansSemiBold: {
-    normal: font('SourceSans3-600-normal.ttf'),
-    bold: font('SourceSans3-700-normal.ttf'),
-    italics: font('SourceSans3-600-normal.ttf'),
-    bolditalics: font('SourceSans3-700-normal.ttf'),
-  },
-  Serif: {
-    normal: font('SourceSerif4-600-normal.ttf'),
-    bold: font('SourceSerif4-600-normal.ttf'),
-    italics: font('SourceSerif4-600-normal.ttf'),
-    bolditalics: font('SourceSerif4-600-normal.ttf'),
-  },
+  Body: fontFamily('400', '700', '400i'),
+  SemiBold: fontFamily('600'),
+  Bold: fontFamily('700'),
+  ExtraBold: fontFamily('800'),
 });
 pdfmake.setUrlAccessPolicy(() => false);
 pdfmake.setLocalAccessPolicy((p) => p.startsWith(FONT_DIR));
 
-const PAGE_MARGIN_X = 46;
+const PAGE_MARGIN_X = 48;
 const CONTENT_WIDTH = 595.28 - PAGE_MARGIN_X * 2; // A4 width in pt
-const INK = '#2b2a27';
-const MUTED = '#5f5e57';
-const ACCENT = '#0f766e';
-const RULE = '#ddd8cb';
+const INK = '#14172a';
+const MUTED = '#555a70';
+const ACCENT = '#2b3a8f';
 const SEP = '  ·  ';
 
-const LAYOUT = {
-  full: { compact: false, fontSize: 9.8, lineHeight: 1.1, marginY: 36, headingSize: 12.5, headingTop: 8, ruleGap: 4.5, bulletGap: 1.5, entryGap: 6 },
-  compact: { compact: true, fontSize: 9.2, lineHeight: 1.05, marginY: 28, headingSize: 11.5, headingTop: 6, ruleGap: 3, bulletGap: 1, entryGap: 4 },
-} as const;
-type Layout = (typeof LAYOUT)[PdfVariant];
+/** Body sizes in pt, tried in order: the first that fits the page budget is used, so small edits don't break the build. */
+const FONT_SIZES: Record<PdfVariant, number[]> = {
+  full: [10.4, 10.2, 10, 9.8, 9.6, 9.4],
+  compact: [10.4, 10.2, 10, 9.8, 9.6, 9.4, 9.2],
+};
+
+interface Layout {
+  compact: boolean;
+  size: number;
+  small: number;
+  /** Scales a vertical gap, given at 10pt in the full PDF. */
+  gap: (points: number) => number;
+}
+
+const createLayout = (variant: PdfVariant, size: number): Layout => {
+  const compact = variant === 'compact';
+  const scale = (size / 10) * (compact ? 0.85 : 1);
+  return { compact, size, small: size - 0.5, gap: (points) => points * scale };
+};
 
 interface PdfOptions {
   /** `full` is at most 2 pages, `compact` exactly 1 (fewer bullets, shorter summary). Default `full`. */
@@ -64,114 +66,136 @@ interface PdfOptions {
   phone?: string;
 }
 
+type Inline = string | ContentText;
+
 /** A " · " list that wraps only between items ("GitHub Actions" never splits). */
-const inlineList = (items: string[]) => items.map((i) => i.replaceAll(' ', NBSP)).join(' · ');
+const inlineList = (items: string[]): Inline[] =>
+  items.flatMap((item, i) => [...(i > 0 ? [' · '] : []), { text: item, noWrap: true }]);
+
+// Words with a hyphen or slash never break inside: text extraction would join "per-variant" into "pervariant".
+const plain = (text: string): Inline[] =>
+  glueSymbols(text)
+    .split(/(\S+[-/]\S+)/)
+    .filter(Boolean)
+    .map((part) => (/\S[-/]\S/.test(part) ? { text: part, noWrap: true } : part));
 
 // Metrics are bold and never wrap inside ("100+ RPS" stays on one line).
-const rich = (text: string): ContentText['text'] =>
-  parseEmphasis(text).map((s) => (s.strong ? { text: s.text.replaceAll(' ', NBSP), bold: true } : glueSymbols(s.text)));
+const rich = (text: string): Inline[] =>
+  parseEmphasis(text).flatMap((s) => (s.strong ? [{ text: s.text, bold: true, noWrap: true }] : plain(s.text)));
 
-const stackLine = (items: string[]): Content => ({ text: `Stack: ${inlineList(items)}`, color: MUTED, fontSize: 9.2 });
+const stackLine = ({ small, gap }: Layout, items: string[]): Content => ({
+  text: ['Stack: ', ...inlineList(items)],
+  color: MUTED,
+  fontSize: small,
+  margin: [0, gap(0.5), 0, 0],
+});
 
 // Each bullet is its own unbreakable block, so no bullet splits across a page break.
 // The marker is a real "•" character, which ATS parsers use to detect list items.
-const bullet = (layout: Layout, content: ContentText['text'], marginTop = 0): Content => ({
+const bullet = ({ gap }: Layout, content: Inline[], marginTop = 0): Content => ({
   stack: [
     {
       columns: [
-        { width: 9, text: '•', color: MUTED },
+        { width: 10, text: '•', color: ACCENT },
         { width: '*', text: content },
       ],
     },
   ],
   unbreakable: true,
-  margin: [6, marginTop, 0, layout.bulletGap],
+  margin: [0, marginTop, 0, gap(2)],
 });
 
-const bulletList = (layout: Layout, bullets: string[], first: boolean): Content[] =>
-  bullets.map((b, i) => bullet(layout, rich(b), first && i === 0 ? 2.5 : 0));
-
-const dated = (left: Content, date: string): Content => ({
+/** Text on the left and a date in smaller type on the right, moved down to share the baseline. */
+const dated = ({ size, small }: Layout, left: Inline[], date: string, { color = MUTED, leftSize = size } = {}): Content => ({
   columns: [
-    { width: '*', stack: [left] },
-    { width: 'auto', text: date, fontSize: 9.2, color: MUTED, margin: [8, 1.2, 0, 0] },
+    { width: '*', text: left },
+    {
+      width: 'auto',
+      text: date,
+      fontSize: small,
+      color,
+      fontFeatures: ['tnum'],
+      margin: [10, (leftSize - small) * 0.95, 0, 0],
+    },
   ],
 });
 
-function section(layout: Layout, title: string, blocks: Content[]): Content[] {
-  const heading: Content[] = [
-    { text: title, font: 'Serif', fontSize: layout.headingSize, margin: [0, layout.headingTop, 0, 2] },
+/** The bold first line of a company or project, with its span on the right. */
+const entryLine = (layout: Layout, name: string, detail: string | undefined, date: string, link?: string): Content => {
+  const leftSize = layout.size + 1.2;
+  return dated(
+    layout,
+    [
+      { text: name, font: 'Bold', fontSize: leftSize, link },
+      ...(detail ? [{ text: `${SEP}${detail}`, color: MUTED, fontSize: layout.small, link }] : []),
+    ],
+    date,
+    { color: INK, leftSize },
+  );
+};
+
+/** The heading lines and the first bullet never split across pages. */
+function entry(layout: Layout, heading: Content[], bullets: string[], marginTop: number): Content[] {
+  const [first, ...rest] = bullets;
+  return [
     {
-      canvas: [{ type: 'line', x1: 0, y1: 0, x2: CONTENT_WIDTH, y2: 0, lineWidth: 0.6, lineColor: RULE }],
-      margin: [0, 0, 0, layout.ruleGap],
+      stack: [...heading, ...(first ? [bullet(layout, rich(first), layout.gap(2.5))] : [])],
+      unbreakable: true,
+      margin: [0, marginTop, 0, 0],
     },
+    ...rest.map((b) => bullet(layout, rich(b))),
   ];
+}
+
+function section({ size, gap }: Layout, title: string, blocks: Content[]): Content[] {
   if (blocks.length === 0) return [];
+  const heading: Content[] = [
+    {
+      canvas: [{ type: 'line', x1: 0, y1: 0, x2: CONTENT_WIDTH, y2: 0, lineWidth: 0.9, lineColor: INK }],
+      margin: [0, gap(10), 0, gap(4)],
+    },
+    { text: title, font: 'Bold', fontSize: size + 2, color: ACCENT, margin: [0, 0, 0, gap(3.5)] },
+  ];
   const [first, ...rest] = blocks;
   // Keep the heading on the same page as its first entry.
   return [{ stack: [...heading, first], unbreakable: true }, ...rest];
 }
 
-function roleTitle(role: Role): Content {
-  return {
-    text: [{ text: role.title, font: 'SansSemiBold' }, ...(role.team ? [{ text: `, ${role.team}` }] : [])],
-    fontSize: 10.2,
-  };
-}
+const roleTitle = (role: Role): Inline[] => [
+  { text: role.title, font: 'SemiBold' },
+  ...(role.team ? plain(`, ${role.team}`) : []),
+];
 
 function experienceBlocks(layout: Layout, exp: Experience, index: number): Content[] {
-  const { compact } = layout;
+  const { compact, gap } = layout;
   const place = [exp.descriptor, exp.location].filter(Boolean).join(' · ');
-  const companyLine = dated(
-    { text: [{ text: exp.company, font: 'Serif', fontSize: 11 }, { text: `${SEP}${place}`, color: MUTED, fontSize: 9.4 }] },
-    companyRange(exp),
-  );
-  const stack: Content[] = exp.stack && !compact ? [stackLine(exp.stack)] : [];
-  const multiRole = exp.roles.length > 1;
+  const company: Content[] = [
+    entryLine(layout, exp.company, place, companyRange(exp)),
+    ...(exp.stack && !compact ? [stackLine(layout, exp.stack)] : []),
+  ];
 
   return exp.roles.flatMap((role, r) => {
-    const title = multiRole ? dated(roleTitle(role), formatRange(role.start, role.end)) : roleTitle(role);
+    const title: Content =
+      exp.roles.length > 1
+        ? dated(layout, roleTitle(role), formatRange(role.start, role.end))
+        : { text: roleTitle(role) };
     const bullets = compact ? compactBullets(role.bullets, role.compact, `${exp.company}, ${role.title}`) : role.bullets;
-    const [firstBullet, ...restBullets] = bullets;
-    // Company + role header + first bullet never split across pages.
-    const head: Content = {
-      stack: [
-        ...(r === 0 ? [companyLine, ...stack] : []),
-        { stack: [title], margin: [0, r === 0 ? 1.5 : 6, 0, 0] },
-        ...(firstBullet ? bulletList(layout, [firstBullet], true) : []),
-      ],
-      unbreakable: true,
-      margin: [0, r === 0 && index > 0 ? layout.entryGap : 0, 0, 0],
-    };
-    return [head, ...bulletList(layout, restBullets, false)];
+    const heading = [...(r === 0 ? company : []), { stack: [title], margin: [0, gap(r === 0 ? 1.5 : 5), 0, 0] } as Content];
+    return entry(layout, heading, bullets, r === 0 && index > 0 ? gap(7) : 0);
   });
 }
 
 function projectBlocks(layout: Layout, p: Project, index: number): Content[] {
-  const { compact } = layout;
+  const { compact, gap } = layout;
   const bullets = compact ? compactBullets(p.bullets, p.compact, p.name) : p.bullets;
-  const [firstBullet, ...restBullets] = bullets;
-  const head: Content = {
-    stack: [
-      dated(
-        {
-          text: [
-            { text: p.name, font: 'Serif', fontSize: 11, ...(p.url ? { link: profileUrl(p.url) } : {}) },
-            // ATS parsers and paper drop link targets, so the address is printed too.
-            ...(p.url ? [{ text: `${SEP}${p.url}`, color: MUTED, fontSize: 9.4, link: profileUrl(p.url) }] : []),
-          ],
-        },
-        formatRange(p.start, p.end),
-      ),
-      ...(compact ? [] : [{ text: p.tagline, color: MUTED, margin: [0, 1, 0, 0] } as Content]),
-      ...(firstBullet ? bulletList(layout, [firstBullet], true) : []),
-    ],
-    unbreakable: true,
-    margin: [0, index > 0 ? layout.entryGap : 0, 0, 0],
-  };
+  const heading: Content[] = [
+    // ATS parsers and paper drop link targets, so the address is printed too.
+    entryLine(layout, p.name, p.url, formatRange(p.start, p.end), p.url && profileUrl(p.url)),
+    ...(compact ? [] : [{ text: plain(p.tagline), color: MUTED, margin: [0, gap(1), 0, 0] } as Content]),
+  ];
   // A project with no compact bullets prints as its heading only, without a bare stack line.
-  const stack: Content[] = compact && bullets.length === 0 ? [] : [{ stack: [stackLine(p.stack)], margin: [15, 1, 0, 0] }];
-  return [head, ...bulletList(layout, restBullets, false), ...stack];
+  const stack: Content[] = compact && bullets.length === 0 ? [] : [{ stack: [stackLine(layout, p.stack)], margin: [10, 0, 0, 0] }];
+  return [...entry(layout, heading, bullets, index > 0 ? gap(7) : 0), ...stack];
 }
 
 function referenceTitle(publications: number, certifications: number): string {
@@ -182,11 +206,12 @@ function referenceTitle(publications: number, certifications: number): string {
 
 function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): TDocumentDefinitions {
   const { profile, experience, projects, education, publications, certifications, skills } = v.data;
-  const { compact } = layout;
+  const { compact, size, small, gap } = layout;
   const summary = compact ? (v.data.summaryCompact ?? v.data.summary) : v.data.summary;
   const skillGroups = compact ? skills.filter((s) => s.compact !== false) : skills;
+  const marginY = compact ? 36 : 40;
 
-  const contact: ContentText['text'] = [
+  const contact: Inline[] = [
     ...(phone ? [phone] : []),
     { text: profile.email, link: `mailto:${profile.email}` },
     { text: profile.linkedin, link: profileUrl(profile.linkedin) },
@@ -195,64 +220,46 @@ function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): T
   ].flatMap((part, i) => (i === 0 ? [part] : [SEP, part]));
 
   const content: Content[] = [
-    { text: profile.name, font: 'Serif', fontSize: 23 },
-    { text: profile.headline, font: 'SansSemiBold', fontSize: 11.5, color: ACCENT, margin: [0, 2, 0, 4] },
-    { text: contact, fontSize: 9.4, color: MUTED },
+    { text: profile.name, font: 'ExtraBold', fontSize: 2.5 * size, characterSpacing: -0.4 },
+    { text: profile.headline, font: 'SemiBold', fontSize: size + 1.6, color: ACCENT, margin: [0, 2, 0, 4] },
+    { text: contact, fontSize: small, color: MUTED },
 
-    ...section(layout, 'Summary', [{ text: summary, lineHeight: 1.14 }]),
-
+    ...section(layout, 'Summary', [{ text: rich(summary) }]),
     ...section(layout, 'Experience', experience.flatMap((exp, i) => experienceBlocks(layout, exp, i))),
-
-    ...(projects.length ? section(layout, 'Projects', projects.flatMap((p, i) => projectBlocks(layout, p, i))) : []),
-
+    ...section(layout, 'Projects', projects.flatMap((p, i) => projectBlocks(layout, p, i))),
     ...section(
       layout,
       'Skills',
       skillGroups.map((s) => ({
-        text: [{ text: `${s.group}: `, bold: true }, inlineList(s.items)],
-        margin: [0, 0, 0, 2.5],
+        text: [{ text: `${s.group}: `, bold: true }, ...inlineList(s.items)],
+        margin: [0, 0, 0, gap(2.5)],
       })),
     ),
-
-    ...(education.length && compact
-      ? section(layout, 'Education', [
-          {
-            text: education.flatMap((e, i) => [
-              ...(i > 0 ? [SEP] : []),
-              { text: e.degree, bold: true },
-              ` (${[e.gpa && `GPA ${e.gpa}`, e.end].filter(Boolean).join(', ')})`,
-            ]).concat([`${SEP}${[...new Set(education.map((e) => e.school))].join(', ')}`]),
-          },
-        ])
-      : []),
-
-    ...(education.length && !compact
-      ? section(
-          layout,
-          'Education',
-          education.map((e) => ({
-            stack: [
-              dated(
-                { text: [{ text: e.degree, bold: true }, ...(e.gpa ? [`, GPA ${e.gpa}`] : []), `${SEP}${e.school}`] },
-                `${e.start} – ${e.end}`,
-              ),
-            ],
-            margin: [0, 0, 0, 2.5],
-          })),
-        )
-      : []),
-
-    ...(!compact && (publications.length || certifications.length)
-      ? section(layout, referenceTitle(publications.length, certifications.length), [
-          ...publications.map((p) => bullet(layout, [`“${p.title},” `, { text: p.venue, italics: true }])),
-          ...certifications.map((c) => bullet(layout, c)),
-        ])
-      : []),
+    ...section(
+      layout,
+      'Education',
+      education.map((e) => ({
+        stack: [
+          dated(
+            layout,
+            [{ text: e.degree, bold: true }, `, ${e.school}${e.gpa ? `, GPA ${e.gpa}` : ''}`],
+            `${e.start} – ${e.end}`,
+          ),
+        ],
+        margin: [0, 0, 0, gap(2.5)],
+      })),
+    ),
+    ...(compact
+      ? []
+      : section(layout, referenceTitle(publications.length, certifications.length), [
+          ...publications.map((p) => bullet(layout, [...plain(`“${p.title},” `), { text: p.venue, italics: true }])),
+          ...certifications.map((c) => bullet(layout, plain(c))),
+        ])),
   ];
 
   return {
     pageSize: 'A4',
-    pageMargins: [PAGE_MARGIN_X, layout.marginY, PAGE_MARGIN_X, layout.marginY + 2],
+    pageMargins: [PAGE_MARGIN_X, marginY, PAGE_MARGIN_X, marginY],
     language: 'en',
     info: {
       title: `${profile.name} | Resume`,
@@ -261,37 +268,42 @@ function buildDocDefinition(v: ResumeVersion, layout: Layout, phone?: string): T
       keywords: skills.flatMap((s) => s.items).join(', '),
       creator: `Resume v${v.version} (${v.label})`,
     },
-    defaultStyle: { font: 'Sans', fontSize: layout.fontSize, lineHeight: layout.lineHeight, color: INK },
-    footer: (currentPage, pageCount) => ({
-      text: `${profile.name}${SEP}Page ${currentPage} of ${pageCount}`,
-      alignment: 'right',
-      fontSize: 8,
-      color: MUTED,
-      margin: [PAGE_MARGIN_X, 14, PAGE_MARGIN_X, 0],
-    }),
+    defaultStyle: { font: 'Body', fontSize: size, lineHeight: compact ? 1.1 : 1.13, color: INK },
     content,
   };
 }
 
-/** Renders the PDF and fails if it runs past its page budget (full: 2, compact: 1). */
+async function render(v: ResumeVersion, layout: Layout, phone?: string): Promise<{ buffer: Buffer; pages: number }> {
+  const doc = buildDocDefinition(v, layout, phone);
+  let pages = 0;
+  doc.footer = (page, count) => {
+    pages = count;
+    if (count === 1) return null;
+    return {
+      text: `${v.data.profile.name}${SEP}Page ${page} of ${count}`,
+      alignment: 'right',
+      fontSize: 8,
+      color: MUTED,
+      margin: [PAGE_MARGIN_X, 14, PAGE_MARGIN_X, 0],
+    };
+  };
+  const buffer = await pdfmake.createPdf(doc).getBuffer();
+  if (pages === 0) throw new Error(`Resume ${v.id} PDF: could not count pages (footer never rendered).`);
+  return { buffer, pages };
+}
+
+/** Renders the PDF at the largest size within its page budget (full: 2, compact: 1); fails if even the smallest runs past it. */
 export async function renderResumePdf(v: ResumeVersion, options: PdfOptions = {}): Promise<Uint8Array<ArrayBuffer>> {
   const variant = options.variant ?? 'full';
-  const doc = buildDocDefinition(v, LAYOUT[variant], options.phone);
-  const footer = doc.footer as (page: number, count: number) => Content;
-  let pageCount = 0;
-  doc.footer = (page: number, count: number) => {
-    pageCount = count;
-    return footer(page, count);
-  };
-
-  const buffer = await pdfmake.createPdf(doc).getBuffer();
-  if (pageCount === 0) throw new Error(`Resume ${v.id} ${variant} PDF: could not count pages (footer never rendered).`);
   const maxPages = PDF_MAX_PAGES[variant];
-  if (pageCount > maxPages) {
-    throw new Error(
-      `Resume ${v.id} ${variant} PDF is ${pageCount} pages; the limit is ${maxPages}. ` +
-        (variant === 'compact' ? 'Trim `compact` picks or `summaryCompact`.' : 'Cut or shorten bullets.'),
-    );
+  let pages = 0;
+  for (const size of FONT_SIZES[variant]) {
+    const result = await render(v, createLayout(variant, size), options.phone);
+    if (result.pages <= maxPages) return new Uint8Array(result.buffer);
+    pages = result.pages;
   }
-  return new Uint8Array(buffer);
+  throw new Error(
+    `Resume ${v.id} ${variant} PDF is ${pages} pages at the smallest size; the limit is ${maxPages}. ` +
+      (variant === 'compact' ? 'Trim `compact` picks or `summaryCompact`.' : 'Cut or shorten bullets.'),
+  );
 }

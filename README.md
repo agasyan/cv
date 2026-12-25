@@ -40,7 +40,7 @@ npm run preview   # serve dist/ at http://localhost:4321
 | `npm run build` | Build `dist/`: the site, `/resume.pdf` (full, ≤ 2 pages) and `/resume-compact.pdf` (1 page) |
 | `npm run preview` | Serve the built `dist/` |
 | `npm run check` | Type-check the Astro and TypeScript code |
-| `npm run verify` | Every check: types, build, page budgets, PDF text, links, and a phone-number scan of `dist/` and the repo |
+| `npm run verify` | Every check: types, build, page budgets, PDF text (every bullet), links, and a phone-number scan of `dist/` and the repo |
 | `npm run deploy` | On `main` only: run `verify`, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
 
 ## Edit the resume
@@ -79,7 +79,7 @@ Preview routes exist only in `npm run dev`; production builds only the published
 | Page budget | 2 pages max | exactly 1 page |
 | Content | everything | `summaryCompact` and the `compact` picks; no publications, certifications, company stack lines or project taglines |
 
-Both are A4, single column, with embedded fonts and no tables or images, so applicant tracking systems can read them. If an edit pushes a PDF past its budget, `npm run build` stops with a message such as `Resume 2026-09 compact PDF is 2 pages; the limit is 1.` Shorten bullets or change the `compact` picks.
+Both are A4, single column, with embedded fonts and no tables or images, so applicant tracking systems can read them. The build picks the largest type size that fits. If an edit doesn't fit even at the smallest, `npm run build` stops with a message such as `Resume 2026-09 compact PDF is 2 pages at the smallest size; the limit is 1.` Shorten bullets or change the `compact` picks.
 
 ## Phone number (local only)
 
@@ -162,7 +162,7 @@ deploy.json                    the last deploy; written and committed by npm run
 ## Troubleshooting
 
 - **Content edits don't show up in dev** (usually after changing the schema): restart with `npm run dev -- --force` to clear Astro's content cache.
-- **Build stops with "PDF is N pages; the limit is M"**: see [PDFs](#pdfs).
+- **Build stops with "PDF is N pages at the smallest size"**: see [PDFs](#pdfs).
 - **npm warns (`EBADENGINE`) or Astro won't start**: install Node 22.12 or newer.
 - **"Another astro dev server is already running"**: stop the old one with `npx astro dev stop`.
 

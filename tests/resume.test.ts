@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { getPublished, getVersions, readYaml } from '../src/resume/load.ts';
-import { resumeSchema, type Resume } from '../src/resume/schema.ts';
+import { resumeSchema } from '../src/resume/schema.ts';
 import { formatRange, numbersIn, parseRich, slug, splitLead } from '../src/resume/text.ts';
 import { createView, pickBullets } from '../src/resume/view.ts';
 
 const resume = getPublished().data;
-const check = (change: Partial<Record<keyof Resume, unknown>>) => resumeSchema.safeParse({ ...resume, ...change });
+const check = (change: Record<string, unknown>) => resumeSchema.safeParse({ ...resume, ...change });
 
 test('dates, slugs and numbers', () => {
   assert.equal(formatRange('2026-01', 'present'), 'Jan 2026 – Present');

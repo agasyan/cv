@@ -17,7 +17,7 @@ Research date: September 2026. Sources are linked inline and listed at the end.
 
 - **Two PDFs, A4, single column.** The **full** resume is at most two pages: at about six years of experience, two pages is preferred over one ([ResumeGo](https://www.resumego.net/research/one-or-two-page-resumes/)). The **compact** resume is exactly one page, for applications and recruiters that ask for one. Page 1 must carry the strongest, most recent material ([Orosz](https://stackoverflow.blog/2020/11/25/how-to-write-an-effective-developer-resume-advice-from-a-hiring-manager/)).
 - **Compact picks.** Each role and project has `compact: [n, …]`, the 1-based bullets the 1-page PDF keeps (default: the first; `[]` keeps none). Pick the bullets with the strongest numbers for the target role. `summaryCompact` is a three-line version of the summary. The build fails if the compact PDF runs past one page, so trim picks until it fits.
-- **Order (PDF):** header, summary, experience, projects, skills, education, publication. The web page shows skills and education in a sidebar.
+- **Order (PDF):** header, summary, experience, projects, skills, education, publication. The web page starts with key numbers and a table of jobs and degrees, and puts skills before experience.
 - Recruiters look at current title and company first, then earlier roles, then dates ([Ladders](https://www.hrdive.com/news/eye-tracking-study-shows-recruiters-look-at-resumes-for-7-seconds/541582/)). Keep titles and dates easy to find.
 - **Public titles drop internal level suffixes** such as "Senior Software Engineer 1". "Software Engineer 2" stays because it shows the promotion path.
 

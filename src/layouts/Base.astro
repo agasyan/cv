@@ -45,8 +45,6 @@ const canonicalUrl = canonical === false ? null : new URL(canonical, Astro.site)
   </head>
   <body class="bg-base-100 text-base-content antialiased">
     <a href="#main" class="skip-link btn h-11">Skip to content</a>
-    <div class="mx-auto max-w-[70rem] p-5 sm:p-8">
-      <slot />
-    </div>
+    <slot />
   </body>
 </html>

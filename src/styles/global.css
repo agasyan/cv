@@ -64,6 +64,7 @@
 
 @theme inline {
   --color-muted: var(--muted);
+  --color-highlight: var(--highlight);
 }
 
 /* The one grid of the page: a 15rem label column beside the content. */
@@ -73,6 +74,18 @@
     grid-template-columns: 15rem minmax(0, 1fr);
     column-gap: 3rem;
   }
+}
+
+/* The masthead: the same tokens on an indigo band. */
+.band {
+  --color-base-100: #1f2a6b;
+  --color-base-200: #34408a;
+  --color-base-300: #4a569f;
+  --color-base-content: #ffffff;
+  --color-primary: #ffffff;
+  --color-primary-content: #1f2a6b;
+  --muted: #cdd3f3;
+  --highlight: #ffd27a;
 }
 
 @layer base {
@@ -120,7 +133,8 @@
 
 @media print {
   :root,
-  [data-theme] {
+  [data-theme],
+  .band {
     color-scheme: light;
     --color-base-100: #ffffff;
     --color-base-200: #ffffff;
@@ -128,11 +142,12 @@
     --color-base-content: #14172a;
     --color-primary: #2b3a8f;
     --muted: #555a70;
+    --highlight: #2b3a8f;
     /* Bullet dots are backgrounds; keep them on paper. */
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  html { font-size: 75%; }
+  html { font-size: 71%; }
   /* WebKit cuts lines in half inside a grid that spans pages. */
   .label-grid { display: block; }
   /* WebKit ignores break-after: avoid, so whole blocks stay together where they fit. */

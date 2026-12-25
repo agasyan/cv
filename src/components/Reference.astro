@@ -1,27 +1,11 @@
 ---
-import Inline from './Inline.astro';
 import Section from './Section.astro';
 import type { Resume } from '../lib/resume';
 
-type Props = Pick<Resume, 'skills' | 'education' | 'publications' | 'certifications'>;
+type Props = Pick<Resume, 'education' | 'publications' | 'certifications'>;
 
-const { skills, education, publications, certifications } = Astro.props;
+const { education, publications, certifications } = Astro.props;
 ---
-
-<Section id="skills" title="Skills">
-  <dl class="divide-y divide-base-300">
-    {
-      skills.map((group) => (
-        <div class="py-2.5 first:pt-0 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
-          <dt class="font-semibold">{group.group}</dt>
-          <dd>
-            <Inline items={group.items} />
-          </dd>
-        </div>
-      ))
-    }
-  </dl>
-</Section>
 
 {
   education.length > 0 && (

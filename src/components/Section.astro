@@ -12,7 +12,7 @@ const { id, title, stacked = false } = Astro.props;
 <section
   id={id}
   aria-labelledby={`${id}-heading`}
-  class:list={['border-t-2 border-base-content pt-5 pb-10 lg:pb-14 print:pb-8', !stacked && 'label-grid']}
+  class:list={['border-t-2 border-base-content pt-5 pb-10 first:border-0 first:pt-0 lg:pb-14 print:pb-6', !stacked && 'label-grid']}
 >
   <h2
     id={`${id}-heading`}

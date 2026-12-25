@@ -8,7 +8,9 @@ import Masthead from './Masthead.astro';
 import Projects from './Projects.astro';
 import Reference from './Reference.astro';
 import Section from './Section.astro';
+import Skills from './Skills.astro';
 import SiteFooter from './SiteFooter.astro';
+import { splitLead } from '../lib/format';
 import type { Downloads, ResumeVersion } from '../lib/resume';
 
 interface Props {
@@ -21,9 +23,11 @@ interface Props {
 const { current, downloads, preview = false } = Astro.props;
 const { profile, summary, experience, projects, education, publications, certifications, skills } = current.data;
 const { name, headline } = profile;
+// The first sentence says who this is, so it leads in larger type.
+const [lead, restOfSummary] = splitLead(summary);
 const ogImage = await getImage({ src: profilePhoto, width: 512, format: 'jpg' });
 // Search results cut descriptions near 160 characters: use the compact summary's first sentence.
-const description = (current.data.summaryCompact ?? summary).split(/(?<=\.)\s/)[0];
+const description = splitLead(current.data.summaryCompact ?? summary)[0];
 ---
 
 <Base
@@ -36,21 +40,27 @@ const description = (current.data.summaryCompact ?? summary).split(/(?<=\.)\s/)[
 >
   {
     preview && (
-      <div role="status" class="alert alert-soft alert-warning mb-5 text-[0.9375rem] print:hidden">
+      <div role="status" class="alert alert-soft alert-warning rounded-none text-[0.9375rem] print:hidden">
         Local preview of v{current.version} · {current.label}.
         {current.isPublished ? ' This is the published version.' : ' Not published: set PUBLISHED_VERSION in src/config.ts to ship it.'}
       </div>
     )
   }
   <Masthead {current} {downloads} />
-  <main id="main">
-    <Glance {experience} {education} />
-    <Section id="summary" title="Summary">
-      <p class="max-w-[40rem] text-lg leading-[1.6] text-pretty">{summary}</p>
-    </Section>
-    <Experience {experience} />
-    <Projects {projects} />
-    <Reference {skills} {education} {publications} {certifications} />
-  </main>
-  <SiteFooter {current} {downloads} />
+  <div class="mx-auto max-w-[70rem] px-5 pt-7 pb-5 sm:px-8 sm:pt-9 sm:pb-8 print:p-0">
+    <main id="main">
+      <Glance {experience} {education} />
+      <Section id="summary" title="Summary">
+        <div class="max-w-[40rem]">
+          <p class="text-2xl leading-[1.3] font-bold tracking-[-0.015em] text-balance">{lead}</p>
+          <p class="mt-3 text-pretty">{restOfSummary}</p>
+        </div>
+      </Section>
+      <Skills {skills} />
+      <Experience {experience} />
+      <Projects {projects} />
+      <Reference {education} {publications} {certifications} />
+    </main>
+    <SiteFooter {current} {downloads} />
+  </div>
 </Base>

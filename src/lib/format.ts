@@ -49,5 +49,11 @@ export function parseEmphasis(text: string): { text: string; strong: boolean }[]
     );
 }
 
+/** A leading summary sentence and the rest, so the first can stand out. */
+export function splitLead(text: string): [lead: string, rest: string] {
+  const [lead, ...rest] = text.split(/(?<=\.)\s/);
+  return [lead, rest.join(' ')];
+}
+
 /** Profile links are stored without a scheme (linkedin.com/in/…); this adds it. */
 export const profileUrl = (handle: string) => (handle.startsWith('http') ? handle : `https://${handle}`);

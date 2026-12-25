@@ -20,6 +20,9 @@ npm-debug.log*
 # macOS
 .DS_Store
 
+# resumes tailored to a job: private
+/applications/
+
 # local-only notes
 *.local.md
 *.local.html

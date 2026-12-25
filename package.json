@@ -15,7 +15,8 @@
     "deploy": "node scripts/deploy.js",
     "verify": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify.js",
     "look": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/look.js",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'tests/*.test.ts'"
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'tests/*.test.ts'",
+    "tailor": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/tailor.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

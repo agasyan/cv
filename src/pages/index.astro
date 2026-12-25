@@ -1,8 +1,6 @@
 ---
 import ResumePage from '../components/ResumePage.astro';
-import { getPublished } from '../lib/resume';
-
-const published = await getPublished();
+import { getPublished } from '../resume/load.ts';
 ---
 
-<ResumePage current={published} downloads={{ full: '/resume.pdf', compact: '/resume-compact.pdf' }} />
+<ResumePage current={getPublished()} downloads={{ full: '/resume.pdf', compact: '/resume-compact.pdf' }} />

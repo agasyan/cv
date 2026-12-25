@@ -14,17 +14,20 @@
     "check": "astro check",
     "deploy": "node scripts/deploy.js",
     "verify": "node scripts/verify.js",
-    "look": "node scripts/look.js"
+    "look": "node scripts/look.js",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'tests/*.test.ts'"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.4",
     "daisyui": "^5.7.44",
     "pdfmake": "^0.3.11",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@types/node": "^22.20.8",
     "@types/pdfmake": "^0.3.3",
     "typescript": "^6.0.3",
     "unpdf": "^3.1.0"

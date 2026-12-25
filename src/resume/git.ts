@@ -7,7 +7,6 @@ import { execFileSync } from 'node:child_process';
 export function lastContentCommitDate(): string | null {
   try {
     const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', '.', ':(exclude)deploy.json'], {
-      cwd: __PROJECT_ROOT__,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();

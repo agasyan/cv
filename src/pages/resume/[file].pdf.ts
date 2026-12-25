@@ -4,21 +4,20 @@
 //   /resume/2026-09-with-phone.pdf          full, with RESUME_PHONE from .env
 //   /resume/2026-09-compact-with-phone.pdf  1 page, with RESUME_PHONE from .env
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { getVersions, WITH_PREVIEWS, type PdfVariant, type ResumeVersion } from '../../lib/resume';
-import { renderResumePdf } from '../../pdf/build';
+import { renderResumePdf } from '../../pdf/build.ts';
+import { getVersions, type ResumeVersion } from '../../resume/load.ts';
+import type { PdfVariant } from '../../resume/variants.ts';
+import { WITH_PREVIEWS } from '../_previews.ts';
 
-export const getStaticPaths = (async () => {
-  if (!WITH_PREVIEWS) return [];
-  const versions = await getVersions();
-  return versions.flatMap((v) =>
+export const getStaticPaths = (() =>
+  (WITH_PREVIEWS ? getVersions() : []).flatMap((v) =>
     (['full', 'compact'] as const).flatMap((variant) =>
       (import.meta.env.DEV ? [false, true] : [false]).map((withPhone) => ({
         params: { file: `${v.id}${variant === 'compact' ? '-compact' : ''}${withPhone ? '-with-phone' : ''}` },
         props: { v, variant, withPhone },
       })),
     ),
-  );
-}) satisfies GetStaticPaths;
+  )) satisfies GetStaticPaths;
 
 export const GET: APIRoute<{ v: ResumeVersion; variant: PdfVariant; withPhone: boolean }> = async ({ props }) => {
   // Guarded by DEV so a production build never inlines the phone value.

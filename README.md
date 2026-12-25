@@ -40,13 +40,14 @@ npm run preview   # serve dist/ at http://localhost:4321
 | `npm run build` | Build `dist/`: the site, `/resume.pdf` (full, ≤ 2 pages) and `/resume-compact.pdf` (1 page) |
 | `npm run preview` | Serve the built `dist/` |
 | `npm run check` | Type-check the Astro and TypeScript code |
-| `npm run verify` | Every check: types, build, page budgets and PDF text of every version, links, colors, page layout (where Playwright is installed), and a phone-number scan of `dist/` and the repo |
+| `npm test` | Test the resume data rules, in under a second |
+| `npm run verify` | Every check: tests, types, build, page budgets and PDF text of every version, links, colors, page layout (where Playwright is installed), and a phone-number scan of `dist/` and the repo |
 | `npm run look` | Pictures of the page and PDFs in `.look/`; `npm run look -- --compare main` lists what looks different. Needs Playwright and `pdftoppm`; cloud sessions have both |
 | `npm run deploy` | On `main` only: run `verify`, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
 
 ## Edit the resume
 
-All content lives in `src/data/resumes/YYYY-MM.yaml`, validated by the schema in `src/content.config.ts`. A missing, misspelled or malformed field fails the build with a clear message.
+All content lives in `src/data/resumes/YYYY-MM.yaml`, validated by the schema in `src/resume/schema.ts`. A missing, misspelled or malformed field fails the build with a clear message.
 
 | Field | What it holds |
 |---|---|
@@ -134,7 +135,6 @@ The footer's "Updated" date is the last commit's date, not counting `deploy.json
 
 ## Troubleshooting
 
-- **Content edits don't show up in dev** (usually after changing the schema): restart with `npm run dev -- --force` to clear Astro's content cache.
 - **Build stops with "PDF is N pages at the smallest size"**: see [PDFs](#pdfs).
 - **npm warns (`EBADENGINE`) or Astro won't start**: install Node 22.12 or newer.
 - **"Another astro dev server is already running"**: stop the old one with `npx astro dev stop`.

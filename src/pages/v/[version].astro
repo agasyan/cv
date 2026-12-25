@@ -3,13 +3,11 @@
 // the published version is chosen in src/config.ts.
 import type { GetStaticPaths } from 'astro';
 import ResumePage from '../../components/ResumePage.astro';
-import { getVersions, WITH_PREVIEWS, type ResumeVersion } from '../../lib/resume';
+import { getVersions, type ResumeVersion } from '../../resume/load.ts';
+import { WITH_PREVIEWS } from '../_previews.ts';
 
-export const getStaticPaths = (async () => {
-  if (!WITH_PREVIEWS) return [];
-  const versions = await getVersions();
-  return versions.map((current) => ({ params: { version: current.id }, props: { current } }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = (() =>
+  (WITH_PREVIEWS ? getVersions() : []).map((current) => ({ params: { version: current.id }, props: { current } }))) satisfies GetStaticPaths;
 
 interface Props {
   current: ResumeVersion;

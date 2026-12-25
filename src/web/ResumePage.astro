@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
-import profilePhoto from '../assets/profile.jpg';
-import Base from '../layouts/Base.astro';
+import profilePhoto from './assets/profile.jpg';
+import Base from '../web/Base.astro';
 import Experience from './Experience.astro';
 import Glance from './Glance.astro';
 import Masthead from './Masthead.astro';
@@ -38,7 +38,7 @@ const ogImage = await getImage({ src: profilePhoto, width: 512, format: 'jpg' })
 >
   {
     preview && (
-      <div role="status" class="alert alert-soft alert-warning rounded-none text-[0.9375rem] print:hidden">
+      <div role="status" class="bg-warning-soft px-4 py-3 text-[0.9375rem] leading-[1.375rem] text-warning print:hidden">
         Local preview of v{current.version} · {current.label}.
         {current.isPublished ? ' This is the published version.' : ' Not published: set PUBLISHED_VERSION in src/config.ts to ship it.'}
       </div>

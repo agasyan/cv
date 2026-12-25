@@ -1,10 +1,10 @@
-// `npm run verify`: test, type-check, build, then check every resume version, the colors, the layout and the phone scan.
+// `npm run verify`: test, type-check, build, then check every resume version, the layout and the phone scan.
 // Prints only what is wrong.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { extractText } from 'unpdf';
-import { checkColors } from './check-colors.js';
+import { PDF_MAX_PAGES } from '../src/resume/variants.ts';
 import { checkPage } from './check-page.js';
 import { buildPreviews, failure, openBrowser, PREVIEW_DIR, serve } from './site.js';
 
@@ -57,7 +57,7 @@ async function checkVersion(dir, page, fullPdf, compactPdf) {
     .map(([, item]) => htmlText(item));
   expect(bullets.length > 0, `${pageFile} has no resume bullets.`);
 
-  for (const [name, maxPages] of [[fullPdf, 2], [compactPdf, 1]]) {
+  for (const [name, maxPages] of [[fullPdf, PDF_MAX_PAGES.full], [compactPdf, PDF_MAX_PAGES.compact]]) {
     const file = path.join(dir, name);
     const { totalPages, text } = await extractText(new Uint8Array(readFileSync(file)), { mergePages: true });
     expect(totalPages <= maxPages, `${file} has ${totalPages} pages; the limit is ${maxPages}.`);
@@ -83,8 +83,6 @@ const tracked = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '
 for (const file of [...built, ...tracked]) {
   if (TEXT_FILE.test(path.basename(file))) checkNoPhone(file, readFileSync(file, 'utf8'));
 }
-
-problems.push(...checkColors());
 
 const browser = await openBrowser();
 if (browser) {

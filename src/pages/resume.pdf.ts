@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { renderResumePdf } from '../pdf/build.ts';
+import { renderResumePdf } from '../pdf/render.ts';
 import { getPublished } from '../resume/load.ts';
 
 export const GET: APIRoute = async () =>

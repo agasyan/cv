@@ -1,6 +1,7 @@
 ---
-import fontUrl from '../assets/fonts/SchibstedGrotesk.woff2?url';
-import '../styles/global.css';
+import fontUrl from './assets/fonts/SchibstedGrotesk.woff2?url';
+import './styles.css';
+import { dark, light, themeCss } from '../design/tokens.ts';
 
 interface Props {
   title: string;
@@ -31,10 +32,11 @@ const canonicalUrl = canonical === false ? null : new URL(canonical, Astro.site)
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
     {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#12141f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={light.page} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={dark.page} media="(prefers-color-scheme: dark)" />
     <meta name="twitter:card" content="summary" />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={themeCss}></style>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       try {
@@ -43,8 +45,8 @@ const canonicalUrl = canonical === false ? null : new URL(canonical, Astro.site)
       } catch {}
     </script>
   </head>
-  <body class="bg-base-100 text-base-content antialiased">
-    <a href="#main" class="skip-link btn h-11">Skip to content</a>
+  <body class="bg-page text-ink antialiased">
+    <a href="#main" class="skip-link btn">Skip to content</a>
     <slot />
   </body>
 </html>

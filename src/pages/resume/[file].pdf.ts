@@ -4,7 +4,7 @@
 //   /resume/2026-09-with-phone.pdf          full, with RESUME_PHONE from .env
 //   /resume/2026-09-compact-with-phone.pdf  1 page, with RESUME_PHONE from .env
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { renderResumePdf } from '../../pdf/build.ts';
+import { renderResumePdf } from '../../pdf/render.ts';
 import { getVersions, type ResumeVersion } from '../../resume/load.ts';
 import type { PdfVariant } from '../../resume/variants.ts';
 import { WITH_PREVIEWS } from '../_previews.ts';

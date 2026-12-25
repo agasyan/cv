@@ -12,11 +12,11 @@ interface Props {
 const { current, downloads } = Astro.props;
 // The last commit's date, so every new commit moves it; the version's month when git is unavailable.
 const updated = lastContentCommitDate();
-const link = 'inline-flex min-h-11 items-center underline hover:text-primary';
+const link = 'inline-flex min-h-11 items-center underline hover:text-accent';
 ---
 
 <footer
-  class="flex flex-wrap items-center justify-between gap-x-6 border-t-2 border-base-content py-2 text-muted print:hidden"
+  class="flex flex-wrap items-center justify-between gap-x-6 border-t-2 border-ink py-2 text-muted print:hidden"
 >
   <p>Updated {updated ? <time datetime={updated}>{formatDay(updated)}</time> : current.label}</p>
   <nav class="flex flex-wrap gap-x-6" aria-label="Footer">

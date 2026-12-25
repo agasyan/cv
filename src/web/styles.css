@@ -1,0 +1,141 @@
+@import "tailwindcss" source("..");
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("./assets/fonts/SchibstedGrotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The colors come from src/design/tokens.ts. Tailwind's own palette is off. */
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-highlight: var(--highlight);
+  --color-warning: var(--warning);
+  --color-warning-soft: color-mix(in oklab, var(--warning) 8%, var(--page));
+}
+
+/* The one grid of the page: a 15rem label column beside the content. */
+@utility label-grid {
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  @media (min-width: 640px) {
+    body { font-size: 1.0625rem; }
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .btn {
+    --fill: var(--accent);
+    --label: var(--on-accent);
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1.5px solid var(--fill);
+    border-radius: 0.25rem;
+    background: var(--fill);
+    color: var(--label);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition-property: color, background-color, border-color;
+    transition-duration: 0.2s;
+    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+  .btn-outline { background: transparent; color: var(--fill); }
+  .btn:focus-visible { outline-color: var(--fill); outline-offset: 2px; background: var(--fill); color: var(--label); }
+  @media (hover: hover) {
+    .btn:hover {
+      border-color: color-mix(in oklab, var(--fill), black 7%);
+      background: color-mix(in oklab, var(--fill), black 7%);
+      color: var(--label);
+    }
+  }
+  .btn:active {
+    translate: 0 0.5px;
+    border-color: color-mix(in oklab, var(--fill), black 7%);
+    background: color-mix(in oklab, var(--fill), black 5%);
+    color: var(--label);
+  }
+}
+
+/* The role reached from the "At a glance" table. */
+.role:target h4 {
+  background: var(--tint);
+  box-shadow: -0.35rem 0 0 var(--tint), 0.35rem 0 0 var(--tint);
+}
+
+/* Below 64rem the company name is above the first role: leave room so a link shows both. */
+@media (width < 64rem) {
+  .role:first-child { scroll-margin-top: 10.5rem; }
+}
+
+.skip-link {
+  --fill: var(--tint);
+  --label: var(--ink);
+  position: fixed;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+}
+.skip-link:focus { left: 0.5rem; outline-color: var(--ink); }
+
+@media print {
+  :root {
+    /* Bullet dots are backgrounds; keep them on paper. */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  html { font-size: 71%; }
+  /* WebKit cuts lines in half inside a grid that spans pages. */
+  .label-grid { display: block; }
+  /* WebKit ignores break-after: avoid, so whole blocks stay together where they fit. */
+  #experience { break-before: page; }
+  section:not(#experience), article, li, dl > div { break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
+  @page { size: A4; margin: 14mm; }
+}

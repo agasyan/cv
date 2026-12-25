@@ -12,7 +12,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "deploy": "node scripts/deploy.js"
+    "deploy": "node scripts/deploy.js",
+    "verify": "node scripts/verify.js"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.0",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/pdfmake": "^0.3.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "unpdf": "^3.1.0"
   }
 }

@@ -40,7 +40,8 @@ npm run preview   # serve dist/ at http://localhost:4321
 | `npm run build` | Build `dist/`: the site, `/resume.pdf` (full, ≤ 2 pages) and `/resume-compact.pdf` (1 page) |
 | `npm run preview` | Serve the built `dist/` |
 | `npm run check` | Type-check the Astro and TypeScript code |
-| `npm run deploy` | On `main` only: build, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
+| `npm run verify` | Every check: types, build, page budgets, PDF text, links, and a phone-number scan of `dist/` and the repo |
+| `npm run deploy` | On `main` only: run `verify`, upload `dist/` to Cloudflare Pages, then commit `deploy.json` (see [Deploy](#deploy-to-cloudflare-pages)) |
 
 ## Edit the resume
 
@@ -112,7 +113,7 @@ git push
 
 1. Stops unless the branch is `main`, the working tree is clean, and `main` is not behind `origin/main`.
 2. Stops with "nothing changed" when no file but `deploy.json` changed since the last deploy. `npm run deploy -- --force` deploys anyway.
-3. Builds, then uploads `dist/` as a production deploy tagged with the commit hash and message.
+3. Runs `npm run verify`, then uploads `dist/` as a production deploy tagged with the commit hash and message.
 4. Writes `deploy.json` (project, address, commit, time) and commits it on `main`. Push `main` to share it.
 
 The footer's "Updated" date is the last commit's date, not counting `deploy.json` commits. Set `SITE_URL` in the shell before `npm run deploy` once a custom domain is attached; it changes the canonical URL and the address in `deploy.json`. A `SITE_URL` change alone is not a new commit, so deploy it with `--force`.
@@ -140,6 +141,8 @@ src/
 guidelines/                    design, content and voice rules
 public/                        favicon, Cloudflare headers
 scripts/deploy.js              npm run deploy (main only)
+scripts/verify.js              npm run verify
+.claude/settings.json          installs dependencies when a Claude Code cloud session starts
 wrangler.toml                  Cloudflare Pages project
 deploy.json                    the last deploy; written and committed by npm run deploy
 ```

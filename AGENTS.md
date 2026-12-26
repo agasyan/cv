@@ -4,7 +4,7 @@ Resume as code: `src/data/resumes/YYYY-MM.yaml` builds one web page and two PDFs
 
 ## Commands
 
-- `npm run verify`: every check, about 15 seconds. It prints only problems. Run it before each commit; it must pass before a merge.
+- `npm run verify`: every check, in under 10 seconds. It prints only problems. Run it before each commit; it must pass before a merge.
 - `npm test`: the resume data and color rules, in under a second.
 - `npm run look`: pictures of the page and PDFs in `.look/`. Open them after any design change.
 - `npm run look -- --compare main`: which pictures changed, for every version. A refactor must report none.

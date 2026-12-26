@@ -33,7 +33,8 @@ interface PdfOptions {
   phone?: string;
 }
 
-async function render(v: ResumeVersion, layout: Layout, phone?: string): Promise<{ buffer: Buffer; pages: number }> {
+/** Lays the PDF out. The file itself is only written by `getBuffer`, so a size that does not fit costs less. */
+async function layOut(v: ResumeVersion, layout: Layout, phone?: string) {
   const doc = createDocument(v, layout, phone);
   let pages = 0;
   doc.footer = (page, count) => {
@@ -47,21 +48,27 @@ async function render(v: ResumeVersion, layout: Layout, phone?: string): Promise
       margin: [PAGE_MARGIN_X, 14, PAGE_MARGIN_X, 0],
     };
   };
-  const buffer = await pdfmake.createPdf(doc).getBuffer();
+  const pdf = pdfmake.createPdf(doc);
+  await pdf.getStream();
   if (pages === 0) throw new Error(`Resume ${v.id} PDF: could not count pages (footer never rendered).`);
-  return { buffer, pages };
+  return { pdf, pages };
 }
 
 /** Renders the PDF at the largest size within its page budget (full: 2, compact: 1); fails if even the smallest runs past it. */
 export async function renderResumePdf(v: ResumeVersion, options: PdfOptions = {}): Promise<Uint8Array<ArrayBuffer>> {
   const variant = options.variant ?? 'full';
   const maxPages = PDF_MAX_PAGES[variant];
+  const sizes = FONT_SIZES[variant];
   let pages = 0;
-  for (const size of FONT_SIZES[variant]) {
-    const result = await render(v, createLayout(variant, size), options.phone);
-    if (result.pages <= maxPages) return new Uint8Array(result.buffer);
-    pages = result.pages;
+  let fitting: Awaited<ReturnType<typeof layOut>>['pdf'] | undefined;
+  // The largest size often fits. If not, halve the range: a smaller size never needs more pages.
+  let [low, high] = [0, sizes.length];
+  for (let i = 0; low < high; i = Math.floor((low + high) / 2)) {
+    const result = await layOut(v, createLayout(variant, sizes[i]), options.phone);
+    if (result.pages <= maxPages) [fitting, high] = [result.pdf, i];
+    else [pages, low] = [result.pages, i + 1];
   }
+  if (fitting) return new Uint8Array(await fitting.getBuffer());
   throw new Error(
     `Resume ${v.id} ${variant} PDF is ${pages} pages at the smallest size; the limit is ${maxPages}. ` +
       (variant === 'compact' ? 'Keep fewer bullets on it or shorten `summaryCompact`.' : 'Cut or shorten bullets.'),

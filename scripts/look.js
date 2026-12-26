@@ -25,8 +25,8 @@ process.on('uncaughtException', ({ message }) => {
   process.exit(1);
 });
 
-function build(cwd) {
-  const output = buildPreviews(cwd);
+async function build(cwd) {
+  const output = await buildPreviews(cwd);
   if (output) fail(`the build failed.\n${output}`);
 }
 
@@ -61,7 +61,7 @@ async function shoot(browser, root, versions, out) {
 
 const browser = (await openBrowser()) ?? fail('Playwright is needed. Cloud sessions have it; elsewhere run: npm install -g playwright');
 rmSync(OUT, { recursive: true, force: true });
-build('.');
+await build('.');
 const all = readdirSync(path.join(PREVIEW_DIR, 'v')).sort();
 
 if (values.compare) {
@@ -71,7 +71,7 @@ if (values.compare) {
     const lockfile = (dir) => readFileSync(path.join(dir, 'package-lock.json'), 'utf8');
     if (lockfile('.') === lockfile(base)) symlinkSync(path.resolve('node_modules'), path.join(base, 'node_modules'));
     else execFileSync('npm', ['ci', '--no-audit', '--no-fund', '--loglevel=error'], { cwd: base });
-    build(base);
+    await build(base);
     if (!existsSync(path.join(base, PREVIEW_DIR, 'v'))) fail(`${values.compare} is too old to compare: it has no preview build.`);
     const before = readdirSync(path.join(base, PREVIEW_DIR, 'v'));
     await shoot(browser, base, before, `${OUT}/before`);

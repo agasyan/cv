@@ -27,7 +27,8 @@ const { name, headline, location, links, highlights } = view;
         height={224}
         fit="cover"
         position="top"
-        densities={[1, 2]}
+        widths={[176, 224, 264, 448]}
+        sizes="(width >= 64rem) 208px, (width >= 40rem) 160px, 88px"
         loading="eager"
         class="mb-4 size-22 shrink-0 rounded-full object-cover sm:mb-0 sm:size-40 lg:size-52 print:size-28"
       />

@@ -16,18 +16,19 @@ const TEXT_FILE = /\.(astro|css|example|html|js|json|jsonc|md|mjs|py|svg|toml|ts
 const problems = [];
 const expect = (ok, message) => ok || problems.push(message);
 
+// The two builds share Astro's image cache, so they run one after the other, beside the tests and the type check.
+const build = failure('npm', ['run', 'build']);
 const steps = {
-  'npm test': () => failure('npm', ['test']),
-  'npm run check': () => failure('npm', ['run', 'check']),
-  'npm run build': () => failure('npm', ['run', 'build']),
-  'The build of all versions': () => buildPreviews(),
+  'npm test': failure('npm', ['test']),
+  'npm run check': failure('npm', ['run', 'check']),
+  'npm run build': build,
+  'The build of all versions': build.then((failed) => (failed ? null : buildPreviews())),
 };
-for (const [name, run] of Object.entries(steps)) {
-  const output = run();
-  if (output) {
-    console.error(`${output}\n\nverify: ${name} failed.`);
-    process.exit(1);
-  }
+const outputs = await Promise.all(Object.values(steps));
+const failed = Object.keys(steps).filter((_, i) => outputs[i]);
+if (failed.length) {
+  console.error(`${outputs.filter(Boolean).join('\n\n')}\n\nverify: ${failed.join(', ')} failed.`);
+  process.exit(1);
 }
 
 if (existsSync('.env')) process.loadEnvFile('.env');

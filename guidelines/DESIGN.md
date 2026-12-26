@@ -64,7 +64,7 @@ Order: masthead (photo, name, headline, contacts, PDF buttons, key numbers, them
 Two variants, both built from the same YAML: **full** (`/resume.pdf`, 2 pages max) and **compact** (`/resume-compact.pdf`, exactly 1 page). The layout is in `src/pdf/document.ts` and `blocks.ts`, the type sizes in `render.ts`; static Schibsted Grotesk weights are in `src/pdf/fonts/`.
 
 - A4, one column, real selectable text, ATS-safe: no tables, text boxes, images or icons. Contact details sit in the body, not a header.
-- **Type size adapts.** The build tries 10.4pt first and steps down until the PDF fits its budget (smallest: 9.4pt full, 9.2pt compact). It fails only if the smallest does not fit.
+- **Type size adapts.** The build uses the largest size, from 10.4pt down, that fits the page budget (smallest: 9.4pt full, 9.2pt compact). It fails only if the smallest does not fit.
 - Same look as the web, but formal: white paper with a thin indigo bar on top, a dark rule above each section, headings, metrics and bullets in accent, dates on the right. The first sentence of the summary is semibold. No key-numbers line: the figures already stand out in the bullets.
 - Words with a hyphen or slash never break across lines, because text extraction would join them ("per-variant" becomes "pervariant").
 - Bullets never split across pages, and a heading never sits alone at a page bottom.

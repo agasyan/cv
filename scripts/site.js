@@ -1,5 +1,5 @@
 // Shared by verify.js and look.js: build the site, serve a build, open a browser.
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -9,10 +9,12 @@ import path from 'node:path';
 export const PREVIEW_DIR = '.preview';
 
 /** Runs a command quietly. Returns its output if it failed, otherwise null. */
-export function failure(command, args, options = {}) {
-  const { status, stdout, stderr } = spawnSync(command, args, { encoding: 'utf8', ...options });
-  return status === 0 ? null : `${stdout ?? ''}${stderr ?? ''}`.trim() || `${command} did not start.`;
-}
+export const failure = (command, args, options = {}) =>
+  new Promise((resolve) => {
+    execFile(command, args, { encoding: 'utf8', maxBuffer: Infinity, ...options }, (error, stdout, stderr) =>
+      resolve(error ? `${stdout}${stderr}`.trim() || error.message : null),
+    );
+  });
 
 export const buildPreviews = (cwd = '.') =>
   failure('npx', ['astro', 'build', '--outDir', PREVIEW_DIR], { cwd, env: { ...process.env, RESUME_PREVIEWS: '1' } });
